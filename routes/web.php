@@ -11,6 +11,7 @@ use App\Http\Controllers\LaporanNilaiController;
 use App\Http\Controllers\AdminProdiController;
 use App\Http\Controllers\PembimbingIndustriController;
 use App\Http\Controllers\KpsController;
+use App\Http\Controllers\DosenController;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -101,4 +102,15 @@ Route::prefix('kps')->name('kps.')->middleware(['auth', 'role:kps'])->group(func
     Route::get('/mahasiswa', [KpsController::class, 'monitoring'])->name('mahasiswa');
     Route::get('/dokumen', [KpsController::class, 'monitoring'])->name('dokumen');
     Route::get('/nilai', [KpsController::class, 'monitoring'])->name('nilai');
+});
+
+Route::prefix('dosen')->name('dosen.')->middleware(['auth', 'role:dosen'])->group(function () {
+    Route::get('/dashboard', [DosenController::class, 'dashboard'])->name('dashboard');
+    Route::get('/bimbingan', [DosenController::class, 'bimbingan'])->name('bimbingan');
+    Route::post('/bimbingan/{id}/validasi', [DosenController::class, 'validasiBimbingan'])->name('bimbingan.validasi');
+    Route::post('/logbook/{id}/validasi', [DosenController::class, 'validasiLogbook'])->name('logbook.validasi');
+    Route::get('/dokumen', [DosenController::class, 'dokumen'])->name('dokumen');
+    Route::get('/dokumen/{id}/unduh', [DosenController::class, 'unduhDokumen'])->name('dokumen.unduh');
+    Route::get('/penilaian', [DosenController::class, 'penilaian'])->name('penilaian');
+    Route::post('/penilaian/{pengajuanId}', [DosenController::class, 'simpanPenilaian'])->name('penilaian.simpan');
 });
