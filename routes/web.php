@@ -9,6 +9,8 @@ use App\Http\Controllers\ProfilMahasiswaController;
 use App\Http\Controllers\LaporanNilaiController;
 
 use App\Http\Controllers\AdminProdiController;
+use App\Http\Controllers\PembimbingIndustriController;
+use App\Http\Controllers\KpsController;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -80,4 +82,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin_prodi'])
     Route::get('/dosen', [AdminProdiController::class, 'dosen'])->name('dosen');
     Route::post('/dosen/{nip}/kuota', [AdminProdiController::class, 'updateKuotaDosen'])->name('dosen.kuota');
     Route::get('/monitoring', [AdminProdiController::class, 'monitoring'])->name('monitoring');
+});
+
+Route::prefix('industri')->name('industri.')->middleware(['auth', 'role:pembimbing_industri'])->group(function () {
+    Route::get('/dashboard', [PembimbingIndustriController::class, 'dashboard'])->name('dashboard');
+    Route::get('/requirements', [PembimbingIndustriController::class, 'requirements'])->name('requirements');
+    Route::post('/requirements/{id}/validasi', [PembimbingIndustriController::class, 'validasiRequirement'])->name('requirements.validasi');
+    Route::get('/logbook', [PembimbingIndustriController::class, 'logbook'])->name('logbook');
+    Route::post('/logbook/{id}/validasi', [PembimbingIndustriController::class, 'validasiLogbook'])->name('logbook.validasi');
+    Route::get('/penilaian', [PembimbingIndustriController::class, 'penilaian'])->name('penilaian');
+    Route::post('/penilaian/{pengajuanId}', [PembimbingIndustriController::class, 'simpanPenilaian'])->name('penilaian.simpan');
+});
+
+Route::prefix('kps')->name('kps.')->middleware(['auth', 'role:kps'])->group(function () {
+    Route::get('/dashboard', [KpsController::class, 'dashboard'])->name('dashboard');
+    Route::get('/penetapan', [KpsController::class, 'penetapan'])->name('penetapan');
+    Route::get('/monitoring', [KpsController::class, 'monitoring'])->name('monitoring');
+    Route::get('/mahasiswa', [KpsController::class, 'monitoring'])->name('mahasiswa');
+    Route::get('/dokumen', [KpsController::class, 'monitoring'])->name('dokumen');
+    Route::get('/nilai', [KpsController::class, 'monitoring'])->name('nilai');
 });
