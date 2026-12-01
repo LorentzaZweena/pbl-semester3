@@ -5,7 +5,7 @@
 <div class="bg-white border rounded-4 p-4 shadow-sm">
     <div class="mb-4">
         <h4 class="fw-bold mb-1">Form Penilaian Magang — Dosen Pembimbing (F6)</h4>
-        <p class="text-muted small mb-0">Bobot penilaian dosen pembimbing kampus sebesar <strong>40%</strong> dari nilai akhir PKL (Bimbingan, Laporan, dan Presentasi).</p>
+        <p class="text-muted small mb-0">Bobot penilaian dosen pembimbing kampus sebesar <strong>40%</strong> dari nilai akhir PKL (30% Bimbingan, 40% Laporan, 30% Presentasi).</p>
     </div>
 
     <div class="table-responsive">
@@ -13,9 +13,9 @@
             <thead class="table-light">
                 <tr>
                     <th>Mahasiswa</th>
-                    <th>Bimbingan</th>
-                    <th>Laporan</th>
-                    <th>Presentasi</th>
+                    <th>Bimbingan (30%)</th>
+                    <th>Laporan (40%)</th>
+                    <th>Presentasi (30%)</th>
                     <th>Rata-rata F6</th>
                     <th>Nilai Akhir (60% F5 + 40% F6)</th>
                     <th class="text-end">Aksi</th>
@@ -47,18 +47,18 @@
                                 style="background: var(--navy);"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modalNilaiKampus{{ $m->pengajuan_id }}">
-                            {{ $m->rata_rata_kampus ? 'Edit Nilai' : 'Input Nilai F6' }}
+                            {{ $m->rata_rata_kampus ? 'Edit Rincian Nilai' : 'Input Nilai F6' }}
                         </button>
                     </td>
                 </tr>
 
                 <div class="modal fade" id="modalNilaiKampus{{ $m->pengajuan_id }}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                         <div class="modal-content border-0 rounded-4 shadow">
                             <div class="modal-header border-bottom px-4 py-3" style="background: var(--bg-main);">
                                 <div>
-                                    <h5 class="modal-title fw-bold mb-0" style="color: var(--navy);">Input Nilai Kampus (Form F6)</h5>
-                                    <small class="text-muted">{{ $m->nama_lengkap }} ({{ $m->nim }})</small>
+                                    <h5 class="modal-title fw-bold mb-0" style="color: var(--navy);">Komponen Penilaian Dosen Pembimbing (Form F6)</h5>
+                                    <small class="text-muted">{{ $m->nama_lengkap }} ({{ $m->nim }}) • Skala 0–100</small>
                                 </div>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                             </div>
@@ -66,25 +66,75 @@
                             <form action="{{ route('dosen.penilaian.simpan', $m->pengajuan_id) }}" method="POST">
                                 @csrf
                                 <div class="modal-body p-4">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-bold small">1. Nilai Proses Bimbingan (0–100)<span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" min="0" max="100" name="skor_bimbingan"
-                                               value="{{ $m->skor_bimbingan }}" class="form-control rounded-3"
-                                               placeholder="Contoh: 88" required>
+                                    <div class="p-3 rounded-3 border mb-3" style="background: #F8FAFC;">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold small" style="color: var(--navy);">A. Proses Bimbingan & Kedisiplinan (Bobot 30%)</span>
+                                            <span class="badge bg-primary-subtle text-primary" id="badgeBim{{ $m->pengajuan_id }}">Skor: {{ $m->skor_bimbingan ?? 0 }}</span>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label small mb-1">1. Keaktifan & Frekuensi Konsultasi</label>
+                                                <input type="number" step="0.01" min="0" max="100" value="{{ $m->skor_bimbingan }}"
+                                                       class="form-control form-control-sm rounded-3 bim-input-{{ $m->pengajuan_id }}"
+                                                       oninput="hitungF6({{ $m->pengajuan_id }})" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small mb-1">2. Ketepatan Tindak Lanjut Revisi</label>
+                                                <input type="number" step="0.01" min="0" max="100" value="{{ $m->skor_bimbingan }}"
+                                                       class="form-control form-control-sm rounded-3 bim-input-{{ $m->pengajuan_id }}"
+                                                       oninput="hitungF6({{ $m->pengajuan_id }})" required>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" name="skor_bimbingan" id="inputBim{{ $m->pengajuan_id }}" value="{{ $m->skor_bimbingan ?? 0 }}">
                                     </div>
 
-                                    <div class="mb-3">
-                                        <label class="form-label fw-bold small">2. Nilai Laporan Akhir PKL (0–100)<span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" min="0" max="100" name="skor_laporan"
-                                               value="{{ $m->skor_laporan }}" class="form-control rounded-3"
-                                               placeholder="Contoh: 86" required>
+                                    <div class="p-3 rounded-3 border mb-3" style="background: #F8FAFC;">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold small" style="color: var(--navy);">B. Kualitas Laporan Akhir PKL (Bobot 40%)</span>
+                                            <span class="badge bg-primary-subtle text-primary" id="badgeLap{{ $m->pengajuan_id }}">Skor: {{ $m->skor_laporan ?? 0 }}</span>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label small mb-1">1. Sistematika & Tata Tulis Pedoman PNJ</label>
+                                                <input type="number" step="0.01" min="0" max="100" value="{{ $m->skor_laporan }}"
+                                                       class="form-control form-control-sm rounded-3 lap-input-{{ $m->pengajuan_id }}"
+                                                       oninput="hitungF6({{ $m->pengajuan_id }})" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small mb-1">2. Kedalaman Analisis & Pembahasan Teknis</label>
+                                                <input type="number" step="0.01" min="0" max="100" value="{{ $m->skor_laporan }}"
+                                                       class="form-control form-control-sm rounded-3 lap-input-{{ $m->pengajuan_id }}"
+                                                       oninput="hitungF6({{ $m->pengajuan_id }})" required>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" name="skor_laporan" id="inputLap{{ $m->pengajuan_id }}" value="{{ $m->skor_laporan ?? 0 }}">
                                     </div>
 
-                                    <div class="mb-0">
-                                        <label class="form-label fw-bold small">3. Nilai Presentasi / Sidang PKL (0–100)<span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" min="0" max="100" name="skor_presentasi"
-                                               value="{{ $m->skor_presentasi }}" class="form-control rounded-3"
-                                               placeholder="Contoh: 90" required>
+                                    <div class="p-3 rounded-3 border mb-3" style="background: #F8FAFC;">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold small" style="color: var(--navy);">C. Presentasi & Demo Produk PKL (Bobot 30%)</span>
+                                            <span class="badge bg-primary-subtle text-primary" id="badgePres{{ $m->pengajuan_id }}">Skor: {{ $m->skor_presentasi ?? 0 }}</span>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label small mb-1">1. Penyampaian Materi & Demo Aplikasi</label>
+                                                <input type="number" step="0.01" min="0" max="100" value="{{ $m->skor_presentasi }}"
+                                                       class="form-control form-control-sm rounded-3 pres-input-{{ $m->pengajuan_id }}"
+                                                       oninput="hitungF6({{ $m->pengajuan_id }})" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small mb-1">2. Penguasaan Materi & Tanya Jawab</label>
+                                                <input type="number" step="0.01" min="0" max="100" value="{{ $m->skor_presentasi }}"
+                                                       class="form-control form-control-sm rounded-3 pres-input-{{ $m->pengajuan_id }}"
+                                                       oninput="hitungF6({{ $m->pengajuan_id }})" required>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" name="skor_presentasi" id="inputPres{{ $m->pengajuan_id }}" value="{{ $m->skor_presentasi ?? 0 }}">
+                                    </div>
+
+                                    <div class="p-3 rounded-3 d-flex justify-content-between align-items-center" style="background: #E8F1FA;">
+                                        <span class="small fw-bold" style="color: var(--navy);">Total Nilai Dosen Pembimbing (F6):</span>
+                                        <span class="fw-bold fs-5" style="color: var(--navy);" id="totalF6{{ $m->pengajuan_id }}">{{ $m->rata_rata_kampus ?? '0.00' }}</span>
                                     </div>
                                 </div>
 
@@ -108,3 +158,32 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function hitungF6(id) {
+        const bim = document.querySelectorAll('.bim-input-' + id);
+        const lap = document.querySelectorAll('.lap-input-' + id);
+        const pres = document.querySelectorAll('.pres-input-' + id);
+
+        let sBim = 0, sLap = 0, sPres = 0;
+        bim.forEach(el => sBim += parseFloat(el.value) || 0);
+        lap.forEach(el => sLap += parseFloat(el.value) || 0);
+        pres.forEach(el => sPres += parseFloat(el.value) || 0);
+
+        const avgBim = (sBim / bim.length).toFixed(2);
+        const avgLap = (sLap / lap.length).toFixed(2);
+        const avgPres = (sPres / pres.length).toFixed(2);
+        const totalF6 = ((avgBim * 0.30) + (avgLap * 0.40) + (avgPres * 0.30)).toFixed(2);
+
+        document.getElementById('inputBim' + id).value = avgBim;
+        document.getElementById('inputLap' + id).value = avgLap;
+        document.getElementById('inputPres' + id).value = avgPres;
+
+        document.getElementById('badgeBim' + id).innerText = 'Skor: ' + avgBim;
+        document.getElementById('badgeLap' + id).innerText = 'Skor: ' + avgLap;
+        document.getElementById('badgePres' + id).innerText = 'Skor: ' + avgPres;
+        document.getElementById('totalF6' + id).innerText = totalF6;
+    }
+</script>
+@endpush

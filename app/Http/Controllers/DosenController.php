@@ -157,7 +157,12 @@ class DosenController extends Controller
         ]);
 
         $dosen = $this->getDosen();
-        $rataKampus = round(($request->skor_bimbingan + $request->skor_laporan + $request->skor_presentasi) / 3, 2);
+        $$rataKampus = round(
+            ($request->skor_bimbingan * 0.30) +
+            ($request->skor_laporan * 0.40) +
+            ($request->skor_presentasi * 0.30),
+            2
+        );
 
         $existing = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
         $rataIndustri = $existing->rata_rata_industri ?? null;
