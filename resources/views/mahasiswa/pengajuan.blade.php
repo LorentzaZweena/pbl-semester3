@@ -1,342 +1,383 @@
 @extends('layouts.mahasiswa')
-
-@section('title', 'Form Pengajuan PKL')
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/pengajuan.css') }}">
-@endpush
+@section('title', 'Pengajuan Surat Pengantar & PKL')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="fw-bold mb-0" style="color: var(--navy);">Form Pengajuan PKL</h4>
-    @if($pengajuanAktif)
-        <span class="badge px-3 py-2 rounded-pill" style="background: #FFF2D7; color: #A86D12;">
-            Status Saat Ini: {{ strtoupper(str_replace('_', ' ', $pengajuanAktif->status_verifikasi)) }}
+@php
+    $tahapPengantarSelesai = isset($pengajuan) && in_array($pengajuan->status_surat_pengantar, ['menunggu_terbit', 'terbit']);
+    $tahapLoASelesai = isset($pengajuan) && !empty($pengajuan->file_bukti_keterimaan);
+@endphp
+
+<div class="bg-white border rounded-4 p-4 shadow-sm mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1" style="color: #0F172A;">Alur Administrasi Pengajuan PKL</h4>
+            <p class="text-muted small mb-0">Selesaikan permohonan Surat Pengantar terlebih dahulu sebelum mengunggah Bukti Penerimaan (LoA).</p>
+        </div>
+        <span class="badge px-3 py-2 rounded-pill" style="background: #E8F1FA; color: #17365D;">
+            Prodi: {{ $mahasiswa->prodi ?? 'TI' }} • {{ $mahasiswa->nim ?? '' }}
         </span>
-    @endif
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="p-3 rounded-3 border d-flex align-items-center gap-3 h-100"
+                 style="background: {{ !$tahapPengantarSelesai ? '#F0F7FF' : '#E5F4EA' }}; border-color: {{ !$tahapPengantarSelesai ? '#93B4D8' : '#A7F3D0' }} !important;">
+                <div class="rounded-circle fw-bold d-flex align-items-center justify-content-center text-white flex-shrink-0"
+                     style="width: 34px; height: 34px; background: {{ !$tahapPengantarSelesai ? '#17365D' : '#278052' }};">
+                    1
+                </div>
+                <div>
+                    <div class="fw-bold small">Surat Pengantar</div>
+                    <small class="text-muted">Permohonan surat resmi jurusan.</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-3 border d-flex align-items-center gap-3 h-100"
+                 style="background: {{ $tahapLoASelesai ? '#E5F4EA' : ($tahapPengantarSelesai ? '#F0F7FF' : '#F8FAFC') }};">
+                <div class="rounded-circle fw-bold d-flex align-items-center justify-content-center {{ $tahapPengantarSelesai ? 'text-white' : 'text-muted bg-light border' }} flex-shrink-0"
+                     style="width: 34px; height: 34px; background: {{ $tahapLoASelesai ? '#278052' : ($tahapPengantarSelesai ? '#17365D' : '') }};">
+                    2
+                </div>
+                <div>
+                    <div class="fw-bold small">Bukti Penerimaan (LoA)</div>
+                    <small class="text-muted">Unggah LoA & pilih 3 opsi dosbing.</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-3 border d-flex align-items-center gap-3 h-100"
+                 style="background: {{ $tahapLoASelesai ? '#F0F7FF' : '#F8FAFC' }};">
+                <div class="rounded-circle fw-bold d-flex align-items-center justify-content-center {{ $tahapLoASelesai ? 'text-white' : 'text-muted bg-light border' }} flex-shrink-0"
+                     style="width: 34px; height: 34px; {{ $tahapLoASelesai ? 'background: #17365D;' : '' }}">
+                    3
+                </div>
+                <div>
+                    <div class="fw-bold small">Verifikasi Admin Prodi</div>
+                    <small class="text-muted">Penetapan dosen & pengesahan PKL.</small>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-@if(session('success'))
-    <div class="alert border-0 mb-4 d-flex align-items-center gap-2" style="background: #E5F4EA; color: #278052; border-radius: 12px;">
-        <i class="bi bi-check-circle-fill fs-5"></i>
-        <div>{{ session('success') }}</div>
-    </div>
-@endif
-
-@if($errors->any())
-    <div class="alert border-0 mb-4" style="background: #FCE9E8; color: #B94141; border-radius: 12px;">
-        <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Periksa kembali isian form:</div>
-        <ul class="mb-0 small">
-            @foreach($errors->all() as $error)
+@if ($errors->any())
+    <div class="alert alert-danger border-0 rounded-4 p-3 mb-4 small">
+        <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Periksa kembali isian formulir:</div>
+        <ul class="mb-0 ps-3">
+            @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
         </ul>
     </div>
 @endif
 
-@if($pengajuanAktif && $pengajuanAktif->status_verifikasi === 'revisi')
-    <div class="alert border-0 mb-4" style="background: #FCE9E8; color: #B94141; border-radius: 12px;">
-        <div class="fw-bold"><i class="bi bi-info-circle-fill me-1"></i> Pengajuan Perlu Revisi:</div>
-        <p class="mb-0 small mt-1">{{ $pengajuanAktif->catatan_admin ?? 'Silakan perbaiki dokumen atau data pengajuan Anda.' }}</p>
+@if(!$pengajuan || $pengajuan->status_surat_pengantar === 'belum_ajukan')
+<div class="bg-white border rounded-4 p-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: #17365D;">Tahap 1 — Permohonan Surat Pengantar PKL</h5>
+            <p class="text-muted small mb-0">Lengkapi data instansi tujuan dan rencana tanggal pelaksanaan PKL.</p>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2">Langkah 1 dari 2</span>
     </div>
-@endif
 
-<div class="section-outer mb-4">
-    <h6 class="fw-bold mb-2" style="color: var(--navy);">Tahapan Pengajuan PKL</h6>
-    <div class="wizard-stepper">
-        <div class="wizard-step active" id="stepIndicator1" onclick="goToStep(1)">
-            <div class="wizard-circle">1</div>
-            <div class="wizard-label">Data Perusahaan</div>
+    <form action="{{ route('mahasiswa.surat_pengantar.store') }}" method="POST" id="formSuratPengantar">
+        @csrf
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Nama Perusahaan / Instansi Tujuan<span class="text-danger">*</span></label>
+                    <input type="text" name="nama_perusahaan" value="{{ old('nama_perusahaan') }}"
+                           class="form-control rounded-3" placeholder="Contoh: PT Telkom Indonesia" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Bidang / Posisi Magang<span class="text-danger">*</span></label>
+                    <input type="text" name="bidang_industri" value="{{ old('bidang_industri') }}"
+                           class="form-control rounded-3" placeholder="Contoh: Software Development / Network Engineer" required>
+                </div>
+
+                <div class="mb-0">
+                    <label class="form-label fw-bold small">Alamat Lengkap Perusahaan<span class="text-danger">*</span></label>
+                    <textarea name="alamat_perusahaan" rows="2" class="form-control rounded-3"
+                              placeholder="Contoh: Jl. Sudirman Kav. 10, Jakarta Selatan" required>{{ old('alamat_perusahaan') }}</textarea>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Ditujukan Kepada (HRD / Pimpinan)<span class="text-danger">*</span></label>
+                    <input type="text" name="kontak_hrd" value="{{ old('kontak_hrd') }}"
+                           class="form-control rounded-3" placeholder="Contoh: Manajer HRD PT Telkom Indonesia" required>
+                </div>
+
+                <div class="p-3 rounded-3 border" style="background: #F8FAFC;">
+                    <label class="form-label fw-bold small mb-2">Rencana Periode Magang<span class="text-danger">*</span></label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="small text-muted mb-1">Tanggal Mulai</label>
+                            <input type="date" name="tanggal_mulai" id="tglMulai"
+                                   value="{{ old('tanggal_mulai') }}"
+                                   min="{{ date('Y-m-d') }}"
+                                   class="form-control rounded-3" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted mb-1">Tanggal Selesai</label>
+                            <input type="date" name="tanggal_selesai" id="tglSelesai"
+                                   value="{{ old('tanggal_selesai') }}"
+                                   min="{{ date('Y-m-d', strtotime('+28 days')) }}"
+                                   class="form-control rounded-3" required>
+                        </div>
+                    </div>
+
+                    <div id="infoDurasi" class="mt-2 small fw-semibold text-muted">
+                        <i class="bi bi-info-circle me-1"></i> Pilih tanggal mulai & selesai (minimal 28 hari kalender, bukan hari Minggu).
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="wizard-step" id="stepIndicator2" onclick="goToStep(2)">
-            <div class="wizard-circle">2</div>
-            <div class="wizard-label">Pilih Dosen</div>
+
+        <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" id="btnSubmitPengantar" class="btn text-white fw-semibold px-4 py-2 rounded-3" style="background: #17365D;">
+                <i class="bi bi-send-check me-1"></i> Ajukan Surat Pengantar
+            </button>
         </div>
-        <div class="wizard-step" id="stepIndicator3" onclick="goToStep(3)">
-            <div class="wizard-circle">3</div>
-            <div class="wizard-label">Review</div>
-        </div>
-    </div>
+    </form>
 </div>
 
-<form action="{{ route('mahasiswa.pengajuan.store') }}" method="POST" enctype="multipart/form-data" id="formPengajuanPkl">
-    @csrf
-    <div id="stepContent1" class="section-outer mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0" style="color: var(--navy);">Pengajuan Magang</h5>
-            <span class="badge bg-white text-dark border px-3 py-1 rounded-pill small">Langkah 1 dari 3</span>
+@elseif(!$tahapLoASelesai || $pengajuan->status_verifikasi === 'revisi')
+<div class="bg-white border rounded-4 p-4 shadow-sm">
+    <div class="p-3 rounded-3 border mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2"
+         style="background: #E5F4EA; border-color: #A7F3D0 !important;">
+        <div>
+            <div class="fw-bold small" style="color: #278052;">
+                <i class="bi bi-check-circle-fill me-1"></i> Permohonan Surat Pengantar Tercatat ({{ $pengajuan->nama_perusahaan }})
+            </div>
+            <small class="text-dark">
+                Periode: <strong>{{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->translatedFormat('d M Y') }}</strong> s.d.
+                <strong>{{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('d M Y') }}</strong>
+            </small>
+        </div>
+        <span class="badge bg-white text-success border px-3 py-2">Siap Lanjut Unggah LoA</span>
+    </div>
+
+    @if($pengajuan->status_verifikasi === 'revisi' && $pengajuan->catatan_admin)
+        <div class="alert alert-warning border-0 rounded-3 small mb-4">
+            <strong>Catatan Revisi Admin Prodi:</strong> {{ $pengajuan->catatan_admin }}
+        </div>
+    @endif
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: #17365D;">Tahap 2 — Unggah Bukti Penerimaan (LoA) & Usulan Dosbing</h5>
+            <p class="text-muted small mb-0">Unggah surat balasan penerimaan resmi dari perusahaan dan pilih 3 usulan dosen pembimbing.</p>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2">Langkah 2 dari 2</span>
+    </div>
+
+    <form action="{{ route('mahasiswa.pengajuan.store') }}" method="POST" enctype="multipart/form-data" id="formPengajuanLoA">
+        @csrf
+        <input type="hidden" name="pengajuan_id" value="{{ $pengajuan->id }}">
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <label class="form-label fw-bold small">Bukti Penerimaan Perusahaan (LoA / Surat Balasan)<span class="text-danger">*</span></label>
+                <div class="border border-2 border-dashed rounded-4 p-4 text-center position-relative" id="dropAreaLoA" style="background: #F8FAFC; cursor: pointer;">
+                    <i class="bi bi-file-earmark-pdf fs-1 text-danger mb-2 d-block"></i>
+                    <div class="fw-bold small text-dark" id="fileLabelTitle">Klik untuk memilih file Bukti Penerimaan (PDF)</div>
+                    <small class="text-muted d-block mb-2" id="fileLabelSub">Wajib format PDF asli • Ukuran maksimal 2 MB</small>
+                    <input type="file" name="file_bukti_keterimaan" id="fileLoA" accept="application/pdf,.pdf"
+                           class="form-control form-control-sm mt-2" required>
+                </div>
+                <div id="fileErrorMsg" class="text-danger small fw-semibold mt-2 d-none"></div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Usulan Dosen Pembimbing 1 (Prioritas Utama)<span class="text-danger">*</span></label>
+                    <select name="opsi_dosbing_1" class="form-select rounded-3" required>
+                        <option value="">-- Pilih Dosen Pembimbing 1 --</option>
+                        @foreach($dosenList as $d)
+                            <option value="{{ $d->nip }}">{{ $d->nama_lengkap }} (Sisa Kuota: {{ $d->kuota_maksimal - $d->kuota_terpakai }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Usulan Dosen Pembimbing 2<span class="text-danger">*</span></label>
+                    <select name="opsi_dosbing_2" class="form-select rounded-3" required>
+                        <option value="">-- Pilih Dosen Pembimbing 2 --</option>
+                        @foreach($dosenList as $d)
+                            <option value="{{ $d->nip }}">{{ $d->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="mb-0">
+                    <label class="form-label fw-bold small">Usulan Dosen Pembimbing 3<span class="text-danger">*</span></label>
+                    <select name="opsi_dosbing_3" class="form-select rounded-3" required>
+                        <option value="">-- Pilih Dosen Pembimbing 3 --</option>
+                        @foreach($dosenList as $d)
+                            <option value="{{ $d->nip }}">{{ $d->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
         </div>
 
-        <div class="section-inner">
-            <div class="row g-4">
-                <div class="col-lg-6">
-                    <div class="mb-3">
-                        <label class="form-label-custom">Nama Perusahaan<span class="text-danger">*</span></label>
-                        <input type="text" name="nama_perusahaan" id="namaPerusahaan" class="form-control"
-                               list="listPerusahaan" placeholder="Contoh: PT Telkom Indonesia"
-                               value="{{ old('nama_perusahaan', $pengajuanAktif->instansi->nama_perusahaan ?? '') }}" required>
-                        <datalist id="listPerusahaan">
-                            @foreach($instansiList as $instansi)
-                                <option value="{{ $instansi->nama_perusahaan }}">
-                            @endforeach
-                        </datalist>
-                        <small class="text-muted" style="font-size: 0.75rem;">Pilih dari daftar mitra yang tersedia atau ketik nama perusahaan baru.</small>
-                    </div>
+        <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" id="btnSubmitLoA" class="btn text-white fw-semibold px-4 py-2 rounded-3" style="background: #278052;">
+                <i class="bi bi-check2-circle me-1"></i> Kirim Pengajuan PKL ke Admin Prodi
+            </button>
+        </div>
+    </form>
+</div>
 
-                    <div class="mb-3">
-                        <label class="form-label-custom">Bidang Magang<span class="text-danger">*</span></label>
-                        <input type="text" name="bidang_industri" id="bidangMagang" class="form-control"
-                               placeholder="Contoh: Teknik Informatika / Software Development"
-                               value="{{ old('bidang_industri', $pengajuanAktif->instansi->bidang_industri ?? '') }}" required>
-                    </div>
 
-                    <div class="mb-3">
-                        <label class="form-label-custom">Alamat Perusahaan<span class="text-danger">*</span></label>
-                        <input type="text" name="alamat_perusahaan" id="alamatPerusahaan" class="form-control"
-                               placeholder="Contoh: Jl. Sudirman Kav. 10, Jakarta"
-                               value="{{ old('alamat_perusahaan', $pengajuanAktif->instansi->alamat ?? '') }}" required>
-                    </div>
+@else
+<div class="bg-white border rounded-4 p-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: #17365D;">Status Pengajuan PKL Anda</h5>
+            <p class="text-muted small mb-0">Berkas Bukti Penerimaan (LoA) dan pilihan dosen pembimbing sudah dikirim ke Admin Prodi.</p>
+        </div>
+        @php
+            $badgeStatus = match($pengajuan->status_verifikasi) {
+                'aktif_pkl', 'disetujui_admin' => 'background: #E5F4EA; color: #278052;',
+                'ditolak' => 'background: #FCE9E8; color: #B94141;',
+                default => 'background: #FFF2D7; color: #A86D12;',
+            };
+        @endphp
+        <span class="badge rounded-pill px-3 py-2 text-capitalize" style="{{ $badgeStatus }}">
+            Status: {{ str_replace('_', ' ', $pengajuan->status_verifikasi) }}
+        </span>
+    </div>
 
-                    <div class="mb-0">
-                        <label class="form-label-custom">Periode Magang<span class="text-danger">*</span></label>
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <label class="small text-muted mb-1">Tanggal Mulai</label>
-                                <input type="date" name="tanggal_mulai" id="tanggalMulai" class="form-control"
-                                       value="{{ old('tanggal_mulai', $pengajuanAktif->tanggal_mulai ?? '') }}" required>
-                            </div>
-                            <div class="col-6">
-                                <label class="small text-muted mb-1">Tanggal Selesai</label>
-                                <input type="date" name="tanggal_selesai" id="tanggalSelesai" class="form-control"
-                                       value="{{ old('tanggal_selesai', $pengajuanAktif->tanggal_selesai ?? '') }}" required>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="mb-3">
-                            <label class="form-label-custom">Program Studi<span class="text-danger">*</span></label>
-                            <select name="prodi" id="prodiSelect" class="form-select" required>
-                                <option value="" disabled {{ !$mahasiswa ? 'selected' : '' }}>Pilih program studi</option>
-                                <option value="TI" {{ ($mahasiswa->prodi ?? '') == 'TI' ? 'selected' : '' }}>Teknik Informatika (TI)</option>
-                                <option value="TMJ" {{ ($mahasiswa->prodi ?? '') == 'TMJ' ? 'selected' : '' }}>Teknik Multimedia dan Jaringan (TMJ)</option>
-                                <option value="TMD" {{ ($mahasiswa->prodi ?? '') == 'TMD' ? 'selected' : '' }}>Teknik Multimedia Digital (TMD)</option>
-                                <option value="TRK" {{ ($mahasiswa->prodi ?? '') == 'TRK' ? 'selected' : '' }}>Teknik Rekayasa Komputer (TRK)</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label-custom">Bukti Penerimaan Perusahaan (LoA / Surat Balasan)<span class="text-danger">*</span></label>
-                            <input type="file" name="file_bukti_keterimaan" id="fileInput" class="d-none" accept=".pdf">
-
-                            <div class="upload-dropzone mb-2" id="dropzoneArea" onclick="document.getElementById('fileInput').click()">
-                                <i class="bi bi-cloud-arrow-up fs-2" style="color: var(--navy);"></i>
-                                <div class="fw-semibold small mt-1">Klik untuk unggah surat penerimaan</div>
-                                <small class="text-muted" style="font-size: 0.75rem;">Format PDF (Maksimal 2 MB)</small>
-                            </div>
-
-                            <div class="file-preview-box d-none" id="filePreviewBox">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="p-2 rounded-3" style="background: #FCE9E8; color: #B94141;">
-                                        <i class="bi bi-file-earmark-pdf-fill fs-4"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold small text-dark" id="fileNameDisplay">Surat_penerimaan.pdf</div>
-                                        <small class="text-muted" id="fileSizeDisplay">1.2 MB</small>
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="removeFile()" title="Hapus file">
-                                    <i class="bi bi-trash fs-5"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="text-end mt-3">
-                        <button type="button" class="btn btn-navy" onclick="goToStep(2)">
-                            Lanjut Pilih Dosen <i class="bi bi-arrow-right ms-1"></i>
-                        </button>
-                    </div>
-                </div>
+    <div class="row g-3 small">
+        <div class="col-md-6">
+            <div class="p-3 rounded-3 border bg-light h-100">
+                <div class="text-muted mb-1">Instansi Mitra PKL</div>
+                <div class="fw-bold fs-6 text-dark mb-2">{{ $pengajuan->nama_perusahaan }}</div>
+                <div class="text-muted">Periode: <strong>{{ \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->translatedFormat('d M Y') }}</strong> – <strong>{{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('d M Y') }}</strong></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 rounded-3 border bg-light h-100">
+                <div class="text-muted mb-1">Dosen Pembimbing Kampus</div>
+                <div class="fw-bold fs-6 text-dark mb-2">{{ $pengajuan->dosbing_terpilih ?? 'Menunggu Penetapan Admin Prodi / KPS' }}</div>
+                <a href="{{ asset('storage/' . $pengajuan->file_bukti_keterimaan) }}" target="_blank" class="btn btn-sm btn-outline-danger rounded-3">
+                    <i class="bi bi-file-pdf me-1"></i> Lihat File LoA Terunggah
+                </a>
             </div>
         </div>
     </div>
 
-    <div id="stepContent2" class="section-outer mb-4 d-none">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0" style="color: var(--navy);">Pengajuan Dosen Pembimbing Kampus</h5>
-            <span class="badge bg-white text-dark border px-3 py-1 rounded-pill small">Langkah 2 dari 3</span>
-        </div>
-
-        <div class="section-inner">
-            <div class="alert py-2 px-3 small mb-4" style="background: #E7F0FC; color: #346BA8; border-radius: 10px;">
-                <i class="bi bi-info-circle-fill me-1"></i>
-                Pilih <strong>3 kandidat dosen pembimbing</strong> sesuai prioritas Anda. Admin Prodi / KPS akan menetapkan 1 dosen pembimbing berdasarkan kuota yang tersedia.
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label-custom">Pilihan dosen pertama<span class="text-danger">*</span></label>
-                <select name="opsi_dosbing_1" id="dosbing1" class="form-select dosbing-select" required>
-                    <option value="">-- Pilih Dosen Pembimbing Prioritas 1 --</option>
-                    @foreach($dosenList as $dosen)
-                        @php $sisaKuota = $dosen->kuota_maksimal - $dosen->kuota_terpakai; @endphp
-                        <option value="{{ $dosen->nip }}" data-nama="{{ $dosen->nama_lengkap }}" {{ $sisaKuota <= 0 ? 'disabled' : '' }}>
-                            {{ $dosen->nama_lengkap }} (NIP: {{ $dosen->nip }} • Sisa Kuota: {{ $sisaKuota }})
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label-custom">Pilihan dosen kedua<span class="text-danger">*</span></label>
-                <select name="opsi_dosbing_2" id="dosbing2" class="form-select dosbing-select" required>
-                    <option value="">-- Pilih Dosen Pembimbing Prioritas 2 --</option>
-                    @foreach($dosenList as $dosen)
-                        @php $sisaKuota = $dosen->kuota_maksimal - $dosen->kuota_terpakai; @endphp
-                        <option value="{{ $dosen->nip }}" data-nama="{{ $dosen->nama_lengkap }}" {{ $sisaKuota <= 0 ? 'disabled' : '' }}>
-                            {{ $dosen->nama_lengkap }} (NIP: {{ $dosen->nip }} • Sisa Kuota: {{ $sisaKuota }})
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="mb-4">
-                <label class="form-label-custom">Pilihan dosen ketiga<span class="text-danger">*</span></label>
-                <select name="opsi_dosbing_3" id="dosbing3" class="form-select dosbing-select" required>
-                    <option value="">-- Pilih Dosen Pembimbing Prioritas 3 --</option>
-                    @foreach($dosenList as $dosen)
-                        @php $sisaKuota = $dosen->kuota_maksimal - $dosen->kuota_terpakai; @endphp
-                        <option value="{{ $dosen->nip }}" data-nama="{{ $dosen->nama_lengkap }}" {{ $sisaKuota <= 0 ? 'disabled' : '' }}>
-                            {{ $dosen->nama_lengkap }} (NIP: {{ $dosen->nip }} • Sisa Kuota: {{ $sisaKuota }})
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary px-4 rounded-3" onclick="goToStep(1)">
-                    <i class="bi bi-arrow-left me-1"></i> Kembali
-                </button>
-                <button type="button" class="btn btn-navy" onclick="goToStep(3)">
-                    Review Pengajuan <i class="bi bi-arrow-right ms-1"></i>
-                </button>
-            </div>
-        </div>
+    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <a href="{{ route('mahasiswa.dashboard') }}" class="btn btn-outline-secondary rounded-3 px-4">Kembali ke Dashboard</a>
+        <a href="{{ route('mahasiswa.logbook') }}" class="btn text-white fw-semibold rounded-3 px-4" style="background: #17365D;">
+            Lanjut ke Logbook Harian <i class="bi bi-arrow-right ms-1"></i>
+        </a>
     </div>
-
-    <div id="stepContent3" class="section-outer mb-4 d-none">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0" style="color: var(--navy);">Review Data Pengajuan PKL</h5>
-            <span class="badge bg-white text-dark border px-3 py-1 rounded-pill small">Langkah 3 dari 3</span>
-        </div>
-
-        <div class="section-inner">
-            <p class="text-muted small mb-4">Pastikan seluruh data perusahaan, periode magang, berkas PDF, dan pilihan dosen pembimbing sudah benar sebelum dikirim untuk diverifikasi Admin Prodi.</p>
-
-            <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                    <div class="p-3 rounded-3 h-100" style="background: var(--bg-main); border: 1px solid var(--border-color);">
-                        <div class="fw-bold small text-uppercase mb-2" style="color: var(--navy);">Informasi Instansi & Periode</div>
-                        <table class="table table-sm table-borderless small mb-0">
-                            <tr><td class="text-muted" width="40%">Perusahaan</td><td class="fw-bold" id="revPerusahaan">-</td></tr>
-                            <tr><td class="text-muted">Bidang</td><td class="fw-semibold" id="revBidang">-</td></tr>
-                            <tr><td class="text-muted">Alamat</td><td class="fw-semibold" id="revAlamat">-</td></tr>
-                            <tr><td class="text-muted">Periode</td><td class="fw-semibold" id="revPeriode">-</td></tr>
-                            <tr><td class="text-muted">File Bukti</td><td class="fw-bold text-success" id="revFile">-</td></tr>
-                        </table>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="p-3 rounded-3 h-100" style="background: var(--bg-main); border: 1px solid var(--border-color);">
-                        <div class="fw-bold small text-uppercase mb-2" style="color: var(--navy);">Kandidat Dosen Pembimbing</div>
-                        <ol class="small fw-semibold mb-0 ps-3 lh-lg">
-                            <li id="revDosbing1">-</li>
-                            <li id="revDosbing2">-</li>
-                            <li id="revDosbing3">-</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-
-            <div class="d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary px-4 rounded-3" onclick="goToStep(2)">
-                    <i class="bi bi-arrow-left me-1"></i> Kembali
-                </button>
-                <button type="submit" class="btn btn-navy px-4">
-                    <i class="bi bi-send-fill me-1"></i> Kirim Pengajuan PKL
-                </button>
-            </div>
-        </div>
-    </div>
-</form>
+</div>
+@endif
 @endsection
 
 @push('scripts')
 <script>
-    function goToStep(step) {
-        [1, 2, 3].forEach(num => {
-            document.getElementById('stepContent' + num).classList.toggle('d-none', num !== step);
-            const indicator = document.getElementById('stepIndicator' + num);
-            indicator.classList.remove('active', 'completed');
-            if (num < step) indicator.classList.add('completed');
-            if (num === step) indicator.classList.add('active');
-        });
+    const tglMulai = document.getElementById('tglMulai');
+    const tglSelesai = document.getElementById('tglSelesai');
+    const infoDurasi = document.getElementById('infoDurasi');
+    const btnSubmitPengantar = document.getElementById('btnSubmitPengantar');
 
-        if (step === 3) {
-            document.getElementById('revPerusahaan').textContent = document.getElementById('namaPerusahaan').value || '-';
-            document.getElementById('revBidang').textContent = document.getElementById('bidangMagang').value || '-';
-            document.getElementById('revAlamat').textContent = document.getElementById('alamatPerusahaan').value || '-';
+    function validasiTanggalPKL() {
+        if (!tglMulai || !tglSelesai || !tglMulai.value) return;
 
-            const tglMulai = document.getElementById('tanggalMulai').value;
-            const tglSelesai = document.getElementById('tanggalSelesai').value;
-            document.getElementById('revPeriode').textContent = (tglMulai && tglSelesai) ? `${tglMulai} s/d ${tglSelesai}` : '-';
+        const start = new Date(tglMulai.value + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
-            const fileInput = document.getElementById('fileInput');
-            document.getElementById('revFile').textContent = fileInput.files.length ? fileInput.files[0].name : 'Belum diunggah';
+        const minEnd = new Date(start);
+        minEnd.setDate(minEnd.getDate() + 28);
+        tglSelesai.min = minEnd.toISOString().split('T')[0];
 
-            const d1 = document.getElementById('dosbing1');
-            const d2 = document.getElementById('dosbing2');
-            const d3 = document.getElementById('dosbing3');
-            document.getElementById('revDosbing1').textContent = d1.selectedIndex > 0 ? d1.options[d1.selectedIndex].dataset.nama : '-';
-            document.getElementById('revDosbing2').textContent = d2.selectedIndex > 0 ? d2.options[d2.selectedIndex].dataset.nama : '-';
-            document.getElementById('revDosbing3').textContent = d3.selectedIndex > 0 ? d3.options[d3.selectedIndex].dataset.nama : '-';
+        if (start.getDay() === 0) {
+            infoDurasi.className = 'mt-2 small fw-semibold text-danger';
+            infoDurasi.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i> Tanggal mulai tidak boleh jatuh pada hari Minggu.';
+            btnSubmitPengantar.disabled = true;
+            return;
+        }
+
+        if (start < today) {
+            infoDurasi.className = 'mt-2 small fw-semibold text-danger';
+            infoDurasi.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i> Tanggal mulai tidak boleh sebelum hari ini.';
+            btnSubmitPengantar.disabled = true;
+            return;
+        }
+
+        if (tglSelesai.value) {
+            const end = new Date(tglSelesai.value + 'T00:00:00');
+            const selisihHari = Math.round((end - start) / (1000 * 60 * 60 * 24));
+
+            if (selisihHari < 28) {
+                infoDurasi.className = 'mt-2 small fw-semibold text-danger';
+                infoDurasi.innerHTML = `<i class="bi bi-x-circle-fill me-1"></i> Durasi terlalu singkat (${selisihHari} hari). Minimal pelaksanaan PKL adalah 28 hari (4 minggu).`;
+                btnSubmitPengantar.disabled = true;
+                return;
+            }
+
+            if (end.getDay() === 0) {
+                infoDurasi.className = 'mt-2 small fw-semibold text-danger';
+                infoDurasi.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i> Tanggal selesai tidak boleh jatuh pada hari Minggu.';
+                btnSubmitPengantar.disabled = true;
+                return;
+            }
+
+            const minggu = Math.floor(selisihHari / 7);
+            infoDurasi.className = 'mt-2 small fw-semibold text-success';
+            infoDurasi.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Tanggal valid! Total durasi magang: <strong>${selisihHari} hari</strong> (±${minggu} minggu).`;
+            btnSubmitPengantar.disabled = false;
         }
     }
 
-    const fileInput = document.getElementById('fileInput');
-    fileInput.addEventListener('change', function() {
-        if (this.files && this.files[0]) {
+    if (tglMulai && tglSelesai) {
+        tglMulai.addEventListener('change', validasiTanggalPKL);
+        tglSelesai.addEventListener('change', validasiTanggalPKL);
+    }
+
+    const fileLoA = document.getElementById('fileLoA');
+    const fileErrorMsg = document.getElementById('fileErrorMsg');
+    const btnSubmitLoA = document.getElementById('btnSubmitLoA');
+
+    if (fileLoA) {
+        fileLoA.addEventListener('change', function () {
             const file = this.files[0];
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-            document.getElementById('fileNameDisplay').textContent = file.name;
-            document.getElementById('fileSizeDisplay').textContent = sizeMB + ' MB';
-            document.getElementById('dropzoneArea').classList.add('d-none');
-            document.getElementById('filePreviewBox').classList.remove('d-none');
-        }
-    });
+            fileErrorMsg.classList.add('d-none');
 
-    function removeFile() {
-        fileInput.value = '';
-        document.getElementById('filePreviewBox').classList.add('d-none');
-        document.getElementById('dropzoneArea').classList.remove('d-none');
-    }
+            if (!file) return;
 
-    const dosbingSelects = document.querySelectorAll('.dosbing-select');
-    dosbingSelects.forEach(select => {
-        select.addEventListener('change', () => {
-            const selectedValues = Array.from(dosbingSelects).map(s => s.value).filter(v => v !== '');
-            dosbingSelects.forEach(s => {
-                Array.from(s.options).forEach(opt => {
-                    if (opt.value !== '' && opt.value !== s.value) {
-                        opt.hidden = selectedValues.includes(opt.value);
-                    } else {
-                        opt.hidden = false;
-                    }
-                });
-            });
+            const maxBytes = 2 * 1024 * 1024;
+            if (file.type !== 'application/pdf') {
+                fileErrorMsg.innerText = 'Format ditolak! Berkas bukti penerimaan wajib berupa file PDF asli.';
+                fileErrorMsg.classList.remove('d-none');
+                this.value = '';
+                btnSubmitLoA.disabled = true;
+                return;
+            }
+
+            if (file.size > maxBytes) {
+                fileErrorMsg.innerText = 'Ukuran file melebihi batas maksimal 2 MB.';
+                fileErrorMsg.classList.remove('d-none');
+                this.value = '';
+                btnSubmitLoA.disabled = true;
+                return;
+            }
+
+            const sizeKB = (file.size / 1024).toFixed(1);
+            document.getElementById('fileLabelTitle').innerHTML = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> ${file.name}</span>`;
+            document.getElementById('fileLabelSub').innerText = `Valid PDF • Ukuran: ${sizeKB} KB`;
+            btnSubmitLoA.disabled = false;
         });
-    });
+    }
 </script>
 @endpush
