@@ -2,117 +2,95 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class LogbookController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $mahasiswa = Auth::user()->mahasiswa;
-        $selectedWeek = (int) $request->get('week', 1);
+        $mahasiswa = DB::table('mahasiswa')->where('user_id', Auth::id())->firstOrFail();
 
-        $pengajuanAktif = null;
-        $logbooksHarian = collect();
-        $selectedWeekStart = Carbon::now()->startOfWeek(Carbon::SUNDAY)->toDateString();
-        $selectedWeekEnd = Carbon::now()->endOfWeek(Carbon::SATURDAY)->toDateString();
+        $pengajuan = DB::table('pengajuan_pkl')
+            ->leftJoin('instansi_mitra', 'pengajuan_pkl.instansi_id', '=', 'instansi_mitra.id')
+            ->leftJoin('dosen', 'pengajuan_pkl.dosbing_terpilih', '=', 'dosen.nip')
+            ->select(
+                'pengajuan_pkl.*',
+                'instansi_mitra.nama_perusahaan',
+                'dosen.nama_lengkap as nama_dosbing'
+            )
+            ->where('pengajuan_pkl.nim', $mahasiswa->nim)
+            ->orderByDesc('pengajuan_pkl.created_at')
+            ->first();
 
-        if ($mahasiswa) {
-            $pengajuanAktif = DB::table('pengajuan_pkl')
-                ->where('nim', $mahasiswa->nim)
-                ->latest('created_at')
-                ->first();
+        $logbookIndustri  = collect();
+        $logbookKampus    = collect();
+        $nextSesiIndustri = 1;
+        $nextSesiKampus   = 1;
 
-            if ($pengajuanAktif) {
-                $baseStart = Carbon::parse($pengajuanAktif->tanggal_mulai)->startOfWeek(Carbon::SUNDAY);
-                $selectedWeekStart = $baseStart->copy()->addWeeks($selectedWeek - 1)->toDateString();
-                $selectedWeekEnd = Carbon::parse($selectedWeekStart)->addDays(6)->toDateString();
+        if ($pengajuan) {
+            $logbookIndustri = DB::table('logbook_harian')
+                ->where('pengajuan_id', $pengajuan->id)
+                ->where('tujuan_pembimbing', 'industri')
+                ->orderBy('minggu_ke', 'asc')
+                ->get();
 
-                $logbooksHarian = DB::table('logbook_harian')
-                    ->where('pengajuan_id', $pengajuanAktif->id)
-                    ->where('minggu_ke', $selectedWeek)
-                    ->orderBy('tanggal', 'asc')
-                    ->get();
-            }
+            $logbookKampus = DB::table('logbook_harian')
+                ->where('pengajuan_id', $pengajuan->id)
+                ->where('tujuan_pembimbing', 'kampus')
+                ->orderBy('minggu_ke', 'asc')
+                ->get();
+
+            $nextSesiIndustri = ($logbookIndustri->max('minggu_ke') ?? 0) + 1;
+            $nextSesiKampus   = ($logbookKampus->max('minggu_ke') ?? 0) + 1;
         }
-
-        $weekDays = [];
-        $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-        for ($i = 0; $i < 7; $i++) {
-            $dt = Carbon::parse($selectedWeekStart)->addDays($i);
-            $weekDays[] = [
-                'date'      => $dt->toDateString(),
-                'day_short' => $dayNames[$i],
-                'day_num'   => $dt->format('j'),
-                'is_sunday' => $i === 0,
-            ];
-        }
-
-        $totalMingguIni = $logbooksHarian->count();
-        $persenKegiatan = min(100, round(($totalMingguIni / 5) * 100));
-
-        $jumlahTervalidasi = $logbooksHarian->filter(function ($item) {
-            return $item->status_validasi === 'disetujui' || ($item->status_persetujuan_dosen ?? '') === 'disetujui';
-        })->count();
-
-        $persenValidasi = $totalMingguIni > 0 ? round(($jumlahTervalidasi / $totalMingguIni) * 100) : 0;
 
         return view('mahasiswa.logbook', compact(
-            'pengajuanAktif',
-            'logbooksHarian',
-            'selectedWeek',
-            'selectedWeekStart',
-            'selectedWeekEnd',
-            'weekDays',
-            'totalMingguIni',
-            'persenKegiatan',
-            'jumlahTervalidasi',
-            'persenValidasi'
+            'mahasiswa',
+            'pengajuan',
+            'logbookIndustri',
+            'logbookKampus',
+            'nextSesiIndustri',
+            'nextSesiKampus'
         ));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'tanggal'          => 'required|date',
-            'minggu_ke'        => 'required|integer|min:1',
-            'aktivitas'        => 'required|string',
-            'output'           => 'required|string',
-            'dokumentasi_foto' => 'nullable|mimes:jpg,jpeg,png,pdf|max:2048',
+            'pengajuan_id'        => 'required|exists:pengajuan_pkl,id',
+            'tujuan_pembimbing'   => 'required|in:industri,kampus',
+            'sesi_ke'             => 'required|integer|min:1',
+            'tanggal'             => 'required|date',
+            'deskripsi_aktivitas' => 'required|string|min:10',
+            'kendala_solusi'      => 'nullable|string',
         ]);
 
-        $mahasiswa = Auth::user()->mahasiswa;
-        $pengajuan = DB::table('pengajuan_pkl')
-            ->where('nim', $mahasiswa->nim)
-            ->latest('created_at')
-            ->first();
+        $pengajuan = DB::table('pengajuan_pkl')->where('id', $request->pengajuan_id)->first();
 
-        if (!$pengajuan) {
-            return back()->with('error', 'Pengajuan PKL tidak ditemukan.');
+        $uraian = $request->deskripsi_aktivitas;
+        if ($request->filled('kendala_solusi')) {
+            $uraian .= "\n\nCatatan / Kendala: " . $request->kendala_solusi;
         }
-
-        $fotoPath = null;
-        if ($request->hasFile('dokumentasi_foto')) {
-            $fotoPath = $request->file('dokumentasi_foto')->store('logbook_dokumentasi', 'public');
-        }
-
-        $uraianGabungan = $request->aktivitas . "\n||OUTPUT||\n" . $request->output;
 
         DB::table('logbook_harian')->insert([
-            'pengajuan_id'             => $pengajuan->id,
-            'nip'                      => $pengajuan->dosbing_terpilih,
-            'minggu_ke'                => $request->minggu_ke,
-            'uraian_kegiatan'          => $uraianGabungan,
-            'dokumentasi_foto'         => $fotoPath,
+            'pengajuan_id'             => $request->pengajuan_id,
+            'tujuan_pembimbing'        => $request->tujuan_pembimbing,
+            'nip'                      => $request->tujuan_pembimbing === 'kampus' ? ($pengajuan->dosbing_terpilih ?? null) : null,
+            'tanggal'                  => $request->tanggal,
+            'minggu_ke'                => $request->sesi_ke,
+            'uraian_kegiatan'          => $uraian,
             'status_validasi'          => 'menunggu',
             'status_persetujuan_dosen' => 'menunggu',
             'created_at'               => now(),
             'updated_at'               => now(),
         ]);
 
-        return redirect()->route('mahasiswa.logbook', ['week' => $request->minggu_ke])
-            ->with('success', 'Aktivitas harian berhasil ditambahkan ke Logbook!');
+        $label = $request->tujuan_pembimbing === 'industri' ? 'Pembimbing Industri' : 'Dosen Pembimbing Kampus';
+
+        return back()
+            ->with('active_tab', $request->tujuan_pembimbing)
+            ->with('success', "Logbook sesi pertemuan berhasil dikirim ke {$label}.");
     }
 }

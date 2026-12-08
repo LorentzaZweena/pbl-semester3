@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminProdiController extends Controller
 {
@@ -62,29 +63,57 @@ class AdminProdiController extends Controller
     public function verifikasiPengajuan(Request $request, $id)
     {
         $request->validate([
-            'status_verifikasi' => 'required|in:pending,revisi,disetujui_admin,aktif_pkl,ditolak',
+            'status_verifikasi' => 'required|in:pending,disetujui_admin,aktif_pkl,revisi,ditolak',
             'dosbing_terpilih'  => 'nullable|exists:dosen,nip',
             'catatan_admin'     => 'nullable|string',
         ]);
 
-        $lama = DB::table('pengajuan_pkl')->where('id', $id)->first();
+        $pengajuan = DB::table('pengajuan_pkl')->where('id', $id)->firstOrFail();
+        $dosbingFinal = $pengajuan->dosbing_terpilih;
+        if (in_array($request->status_verifikasi, ['disetujui_admin', 'aktif_pkl'])) {
+            $dosbingFinal = $request->dosbing_terpilih ?: ($pengajuan->dosbing_terpilih ?: $pengajuan->opsi_dosbing_1);
+        }
+
+        if ($dosbingFinal && $pengajuan->dosbing_terpilih !== $dosbingFinal) {
+            if ($pengajuan->dosbing_terpilih) {
+                DB::table('dosen')->where('nip', $pengajuan->dosbing_terpilih)->decrement('kuota_terpakai');
+            }
+            DB::table('dosen')->where('nip', $dosbingFinal)->increment('kuota_terpakai');
+        }
 
         DB::table('pengajuan_pkl')->where('id', $id)->update([
             'status_verifikasi' => $request->status_verifikasi,
-            'dosbing_terpilih'  => $request->dosbing_terpilih,
+            'dosbing_terpilih'  => $dosbingFinal,
             'catatan_admin'     => $request->catatan_admin,
-            'verified_at'       => now(),
             'updated_at'        => now(),
         ]);
 
-        if ($request->dosbing_terpilih && $lama && $lama->dosbing_terpilih !== $request->dosbing_terpilih) {
-            if ($lama->dosbing_terpilih) {
-                DB::table('dosen')->where('nip', $lama->dosbing_terpilih)->decrement('kuota_terpakai');
-            }
-            DB::table('dosen')->where('nip', $request->dosbing_terpilih)->increment('kuota_terpakai');
+        return back()->with('success', 'Keputusan verifikasi disimpan dan Dosen Pembimbing otomatis ditetapkan.');
+    }
+
+    public function lihatBerkas($id)
+    {
+        $pengajuan = DB::table('pengajuan_pkl')->where('id', $id)->first();
+
+        if (!$pengajuan || !$pengajuan->file_bukti_keterimaan) {
+            abort(404, 'Berkas surat penerimaan tidak ditemukan.');
         }
 
-        return back()->with('success', 'Status pengajuan PKL dan penetapan pembimbing berhasil disimpan.');
+        if (Storage::disk('public')->exists($pengajuan->file_bukti_keterimaan)) {
+            $fullPath = Storage::disk('public')->path($pengajuan->file_bukti_keterimaan);
+            return response()->file($fullPath, [
+                'Content-Type' => 'application/pdf',
+            ]);
+        }
+
+        $fallbackPath = storage_path('app/' . $pengajuan->file_bukti_keterimaan);
+        if (file_exists($fallbackPath)) {
+            return response()->file($fallbackPath, [
+                'Content-Type' => 'application/pdf',
+            ]);
+        }
+
+        abort(404, 'File PDF tidak ditemukan di server.');
     }
 
     public function dosen()

@@ -42,6 +42,12 @@ class DatabaseSeeder extends Seeder
             'kuota_maksimal' => 10,
         ]);
 
+        $namaDosenList = [
+            1 => 'Ir. Ratna Sari Dewi, M.T.',
+            2 => 'Hendra Wijaya, S.Kom., M.Kom.',
+            3 => 'Nadia Kusuma Putri, S.T., M.T.',
+        ];
+
         for ($i = 1; $i <= 3; $i++) {
             $userDosen = User::create([
                 'email' => "dosen{$i}@pnj.ac.id",
@@ -52,7 +58,7 @@ class DatabaseSeeder extends Seeder
             Dosen::create([
                 'nip' => "19900{$i}01201504100{$i}",
                 'user_id' => $userDosen->id,
-                'nama_lengkap' => "Dosen Pembimbing {$i}, M.T.",
+                'nama_lengkap' => $namaDosenList[$i],
                 'prodi_homebase' => 'TI',
                 'kuota_maksimal' => 8,
             ]);

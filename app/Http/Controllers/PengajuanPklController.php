@@ -165,33 +165,68 @@ class PengajuanPklController extends Controller
         return back()->with('success', 'Permohonan Surat Pengantar berhasil dikirim! Silakan lanjutkan unggah Bukti Penerimaan (LoA) setelah mendapat balasan perusahaan.');
     }
 
-        public function storePengajuan(Request $request)
-        {
-            $request->validate([
-                'pengajuan_id'          => 'required|exists:pengajuan_pkl,id',
-                'file_bukti_keterimaan' => 'required|file|mimetypes:application/pdf|mimes:pdf|max:2048',
-                'opsi_dosbing_1'        => 'required|exists:dosen,nip',
-                'opsi_dosbing_2'        => 'required|exists:dosen,nip|different:opsi_dosbing_1',
-                'opsi_dosbing_3'        => 'required|exists:dosen,nip|different:opsi_dosbing_1|different:opsi_dosbing_2',
-            ], [
-                'file_bukti_keterimaan.mimetypes' => 'File bukti penerimaan wajib berformat PDF asli (bukan hasil ubah ekstensi).',
-                'file_bukti_keterimaan.max'       => 'Ukuran file bukti penerimaan maksimal 2 MB.',
-                'opsi_dosbing_2.different'        => 'Usulan Dosen Pembimbing 2 harus berbeda dari Dosen 1.',
-                'opsi_dosbing_3.different'        => 'Usulan Dosen Pembimbing 3 harus berbeda dari Dosen 1 dan 2.',
-            ]);
+public function storePengajuan(Request $request)
+{
+    $hasCachedFile = session()->has('cached_loa.path')
+        && \Illuminate\Support\Facades\Storage::disk('public')->exists(session('cached_loa.path'));
 
-            $path = $request->file('file_bukti_keterimaan')->store('bukti_keterimaan', 'public');
+    $request->validate([
+        'pengajuan_id'          => 'required|exists:pengajuan_pkl,id',
+        'file_bukti_keterimaan' => ($hasCachedFile ? 'nullable' : 'required') . '|file|mimetypes:application/pdf|mimes:pdf|max:2048',
+        'opsi_dosbing_1'        => 'required|exists:dosen,nip',
+        'opsi_dosbing_2'        => 'required|exists:dosen,nip|different:opsi_dosbing_1',
+        'opsi_dosbing_3'        => 'required|exists:dosen,nip|different:opsi_dosbing_1|different:opsi_dosbing_2',
+    ], [
+        'file_bukti_keterimaan.required'  => 'Bukti penerimaan perusahaan (PDF) wajib diunggah.',
+        'file_bukti_keterimaan.mimetypes' => 'File bukti penerimaan wajib berformat PDF asli.',
+        'file_bukti_keterimaan.max'       => 'Ukuran file bukti penerimaan maksimal 2 MB.',
+        'opsi_dosbing_2.different'        => 'Usulan Dosen Pembimbing 2 harus berbeda dari Dosen 1.',
+        'opsi_dosbing_3.different'        => 'Usulan Dosen Pembimbing 3 harus berbeda dari Dosen 1 dan 2.',
+    ]);
 
-            DB::table('pengajuan_pkl')->where('id', $request->pengajuan_id)->update([
-                'file_bukti_keterimaan' => $path,
-                'opsi_dosbing_1'        => $request->opsi_dosbing_1,
-                'opsi_dosbing_2'        => $request->opsi_dosbing_2,
-                'opsi_dosbing_3'        => $request->opsi_dosbing_3,
-                'status_verifikasi'     => 'pending',
-                'updated_at'            => now(),
-            ]);
+    if ($request->hasFile('file_bukti_keterimaan')) {
+        $finalPath = $request->file('file_bukti_keterimaan')->store('bukti_keterimaan', 'public');
+    } else {
+        $cachedPath = session('cached_loa.path');
+        $finalPath = 'bukti_keterimaan/' . basename($cachedPath);
+        \Illuminate\Support\Facades\Storage::disk('public')->move($cachedPath, $finalPath);
+    }
 
-            return redirect()->route('mahasiswa.pengajuan')
-            ->with('success', 'Bukti Penerimaan (LoA) dan pilihan dosen berhasil dikirim ke Admin Prodi untuk diverifikasi.');           
-        }
+    session()->forget('cached_loa');
+
+    DB::table('pengajuan_pkl')->where('id', $request->pengajuan_id)->update([
+        'file_bukti_keterimaan' => $finalPath,
+        'opsi_dosbing_1'        => $request->opsi_dosbing_1,
+        'opsi_dosbing_2'        => $request->opsi_dosbing_2,
+        'opsi_dosbing_3'        => $request->opsi_dosbing_3,
+        'status_verifikasi'     => 'pending',
+        'updated_at'            => now(),
+    ]);
+
+    return redirect()->route('mahasiswa.pengajuan')
+        ->with('success', 'Bukti Penerimaan (LoA) dan pilihan dosen berhasil dikirim ke Admin Prodi.');
+}
+
+public function cacheFileLoA(Request $request)
+{
+    $request->validate([
+        'file_bukti_keterimaan' => 'required|file|mimetypes:application/pdf|mimes:pdf|max:2048',
+    ]);
+
+    if (session()->has('cached_loa.path')) {
+        \Illuminate\Support\Facades\Storage::disk('public')->delete(session('cached_loa.path'));
+    }
+
+    $file = $request->file('file_bukti_keterimaan');
+    $tempPath = $file->store('temp_loa', 'public');
+
+    session([
+        'cached_loa' => [
+            'path'          => $tempPath,
+            'original_name' => $file->getClientOriginalName(),
+        ]
+    ]);
+
+    return response()->json(['success' => true]);
+}
 }
