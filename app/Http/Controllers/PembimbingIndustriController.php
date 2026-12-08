@@ -117,14 +117,52 @@ class PembimbingIndustriController extends Controller
 
     public function penilaian()
     {
-        $mentor = $this->getMentor();
-        $mahasiswaList = $this->getMahasiswaQuery($mentor)->get();
+        $pembimbing = $this->getMentor();
 
-        return view('industri.penilaian', compact('mentor', 'mahasiswaList'));
+        $mahasiswaList = DB::table('pengajuan_pkl')
+            ->join('mahasiswa', 'pengajuan_pkl.nim', '=', 'mahasiswa.nim')
+            ->leftJoin('penilaian_pkl', 'pengajuan_pkl.id', '=', 'penilaian_pkl.pengajuan_id')
+            ->select(
+                'pengajuan_pkl.id as pengajuan_id',
+                'mahasiswa.nim',
+                'mahasiswa.nama_lengkap',
+                'mahasiswa.prodi',
+                'mahasiswa.kelas',
+                'penilaian_pkl.skor_softskill',
+                'penilaian_pkl.skor_hardskill',
+                'penilaian_pkl.rata_rata_industri'
+            )
+            ->where('pengajuan_pkl.instansi_id', $pembimbing->instansi_id)
+            ->whereIn('pengajuan_pkl.status_verifikasi', ['disetujui_admin', 'aktif_pkl'])
+            ->get()
+            ->map(function ($mhs) {
+                $mhs->sesi_terpenuhi = DB::table('logbook_harian')
+                    ->where('pengajuan_id', $mhs->pengajuan_id)
+                    ->where('tujuan_pembimbing', 'industri')
+                    ->where('status_validasi', 'disetujui')
+                    ->count();
+                $mhs->syarat_sesi = 10;
+                $mhs->bisa_dinilai = $mhs->sesi_terpenuhi >= 10;
+                return $mhs;
+            });
+
+        return view('industri.penilaian', compact('pembimbing', 'mahasiswaList'));
     }
 
     public function simpanPenilaian(Request $request, $pengajuanId)
     {
+        $sesiIndustri = DB::table('logbook_harian')
+            ->where('pengajuan_id', $pengajuanId)
+            ->where('tujuan_pembimbing', 'industri')
+            ->where('status_validasi', 'disetujui')
+            ->count();
+
+        if ($sesiIndustri < 10) {
+            return back()->withErrors([
+                "Penilaian terkunci: mahasiswa baru menyelesaikan {$sesiIndustri} dari minimal 10 sesi pertemuan industri."
+            ]);
+        }
+
         $request->validate([
             'skor_softskill' => 'required|numeric|min:0|max:100',
             'skor_hardskill' => 'required|numeric|min:0|max:100',

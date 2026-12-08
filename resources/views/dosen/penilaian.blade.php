@@ -27,6 +27,11 @@
                     <td>
                         <div class="fw-bold">{{ $m->nama_lengkap }}</div>
                         <span class="text-muted">{{ $m->nim }} • {{ $m->prodi }}</span>
+                        <div class="mt-1">
+                            <span class="badge {{ $m->bisa_dinilai ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
+                                Sesi Bimbingan: {{ $m->sesi_terpenuhi ?? 0 }}/4
+                            </span>
+                        </div>
                     </td>
                     <td>{{ $m->skor_bimbingan ?? '-' }}</td>
                     <td>{{ $m->skor_laporan ?? '-' }}</td>
@@ -42,13 +47,22 @@
                         @endif
                     </td>
                     <td class="text-end">
-                        <button type="button"
-                                class="btn btn-sm text-white fw-semibold px-3 rounded-3"
-                                style="background: var(--navy);"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalNilaiKampus{{ $m->pengajuan_id }}">
-                            {{ $m->rata_rata_kampus ? 'Edit Rincian Nilai' : 'Input Nilai F6' }}
-                        </button>
+                        @if($m->bisa_dinilai)
+                            <button type="button"
+                                    class="btn btn-sm text-white fw-semibold px-3 rounded-3"
+                                    style="background: var(--navy);"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalNilaiKampus{{ $m->pengajuan_id }}">
+                                {{ $m->rata_rata_kampus ? 'Edit Rincian Nilai' : 'Input Nilai F6' }}
+                            </button>
+                        @else
+                            <button type="button"
+                                    class="btn btn-sm btn-secondary fw-semibold px-3 rounded-3"
+                                    disabled
+                                    title="Minimal 4 sesi bimbingan kampus harus disetujui terlebih dahulu">
+                                <i class="bi bi-lock-fill me-1"></i> Terkunci ({{ $m->sesi_terpenuhi ?? 0 }}/4 Sesi)
+                            </button>
+                        @endif
                     </td>
                 </tr>
 

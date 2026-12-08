@@ -97,6 +97,9 @@ Route::prefix('kps')->name('kps.')->middleware(['auth', 'role:kps'])->group(func
     Route::get('/mahasiswa', [KpsController::class, 'monitoring'])->name('mahasiswa');
     Route::get('/dokumen', [KpsController::class, 'monitoring'])->name('dokumen');
     Route::get('/nilai', [KpsController::class, 'monitoring'])->name('nilai');
+    Route::get('/laporan', [KpsController::class, 'laporan'])->name('laporan');
+    Route::get('/penetapan', [KpsController::class, 'penetapan'])->name('penetapan');
+    Route::post('/penetapan/{id}', [KpsController::class, 'simpanPenetapan'])->name('penetapan.simpan');
 });
 
 Route::prefix('dosen')->name('dosen.')->middleware(['auth', 'role:dosen'])->group(function () {
