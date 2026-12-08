@@ -11,6 +11,8 @@ use App\Http\Controllers\AdminProdiController;
 use App\Http\Controllers\PembimbingIndustriController;
 use App\Http\Controllers\KpsController;
 use App\Http\Controllers\DosenController;
+use App\Http\Controllers\SuperAdminController;
+
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -23,7 +25,17 @@ Auth::routes(['register' => false]);
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 
 Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('superadmin.')->group(function () {
-    Route::get('/dashboard', fn() => view('dashboard.superadmin'))->name('dashboard');
+    Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/users', [SuperAdminController::class, 'users'])->name('users');
+    Route::post('/users', [SuperAdminController::class, 'storeUser'])->name('users.store');
+    Route::post('/users/{id}/role', [SuperAdminController::class, 'updateRole'])->name('users.role');
+    Route::delete('/users/{id}', [SuperAdminController::class, 'deleteUser'])->name('users.delete');
+
+    Route::get('/master', [SuperAdminController::class, 'master'])->name('master');
+    Route::post('/master/instansi', [SuperAdminController::class, 'storeInstansi'])->name('master.instansi.store');
+    Route::post('/master/dosen', [SuperAdminController::class, 'storeDosen'])->name('master.dosen.store');
+
+    Route::get('/monitoring', [SuperAdminController::class, 'monitoring'])->name('monitoring');
 });
 
 Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {

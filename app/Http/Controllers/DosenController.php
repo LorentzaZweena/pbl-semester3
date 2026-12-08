@@ -62,27 +62,40 @@ class DosenController extends Controller
 
     public function bimbingan()
     {
-        $dosen = $this->getDosen();
-        $pengajuanIds = $this->getMahasiswaQuery($dosen)->pluck('pengajuan_id');
-
-        $bimbinganList = DB::table('logbook_bimbingan')
-            ->join('pengajuan_pkl', 'logbook_bimbingan.pengajuan_id', '=', 'pengajuan_pkl.id')
-            ->join('mahasiswa', 'pengajuan_pkl.nim', '=', 'mahasiswa.nim')
-            ->select('logbook_bimbingan.*', 'mahasiswa.nim', 'mahasiswa.nama_lengkap')
-            ->whereIn('logbook_bimbingan.pengajuan_id', $pengajuanIds)
-            ->where('logbook_bimbingan.tipe_pembimbing', 'kampus')
-            ->orderByDesc('logbook_bimbingan.tanggal_bimbingan')
-            ->get();
-
-        $logbookList = DB::table('logbook_harian')
+        $dosen = DB::table('dosen')->where('user_id', Auth::id())->firstOrFail();
+        $logbookKampus = DB::table('logbook_harian')
             ->join('pengajuan_pkl', 'logbook_harian.pengajuan_id', '=', 'pengajuan_pkl.id')
             ->join('mahasiswa', 'pengajuan_pkl.nim', '=', 'mahasiswa.nim')
-            ->select('logbook_harian.*', 'mahasiswa.nim', 'mahasiswa.nama_lengkap')
-            ->whereIn('logbook_harian.pengajuan_id', $pengajuanIds)
+            ->leftJoin('instansi_mitra', 'pengajuan_pkl.instansi_id', '=', 'instansi_mitra.id')
+            ->select(
+                'logbook_harian.*',
+                'mahasiswa.nama_lengkap as nama_mahasiswa',
+                'mahasiswa.nim',
+                'instansi_mitra.nama_perusahaan'
+            )
+            ->where('pengajuan_pkl.dosbing_terpilih', $dosen->nip)
+            ->where('logbook_harian.tujuan_pembimbing', 'kampus')
             ->orderByDesc('logbook_harian.tanggal')
+            ->orderBy('logbook_harian.minggu_ke', 'asc')
             ->get();
 
-        return view('dosen.bimbingan', compact('dosen', 'bimbinganList', 'logbookList'));
+        return view('dosen.bimbingan', compact('dosen', 'logbookKampus'));
+    }
+
+    public function validasiLogbook(Request $request, $id)
+    {
+        $request->validate([
+            'status'  => 'required|in:disetujui,revisi',
+            'catatan' => 'nullable|string',
+        ]);
+
+        DB::table('logbook_harian')->where('id', $id)->update([
+            'status_persetujuan_dosen' => $request->status,
+            'catatan_pembimbing'       => $request->catatan,
+            'updated_at'               => now(),
+        ]);
+
+        return back()->with('success', 'Status sesi bimbingan mahasiswa berhasil diperbarui.');
     }
 
     public function validasiBimbingan($id)
@@ -93,20 +106,6 @@ class DosenController extends Controller
         ]);
 
         return back()->with('success', 'Catatan bimbingan kampus berhasil disetujui.');
-    }
-
-    public function validasiLogbook(Request $request, $id)
-    {
-        $request->validate(['status_persetujuan_dosen' => 'required|in:disetujui,revisi']);
-        $dosen = $this->getDosen();
-
-        DB::table('logbook_harian')->where('id', $id)->update([
-            'nip'                      => $dosen->nip ?? null,
-            'status_persetujuan_dosen' => $request->status_persetujuan_dosen,
-            'updated_at'               => now(),
-        ]);
-
-        return back()->with('success', 'Status persetujuan logbook harian berhasil disimpan.');
     }
 
     public function dokumen()
