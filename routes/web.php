@@ -90,16 +90,16 @@ Route::prefix('industri')->name('industri.')->middleware(['auth', 'role:pembimbi
     Route::post('/penilaian/{pengajuanId}', [PembimbingIndustriController::class, 'simpanPenilaian'])->name('penilaian.simpan');
 });
 
-Route::prefix('kps')->name('kps.')->middleware(['auth', 'role:kps'])->group(function () {
+Route::middleware(['auth', 'role:kps'])->prefix('kps')->name('kps.')->group(function () {
     Route::get('/dashboard', [KpsController::class, 'dashboard'])->name('dashboard');
     Route::get('/penetapan', [KpsController::class, 'penetapan'])->name('penetapan');
-    Route::get('/monitoring', [KpsController::class, 'monitoring'])->name('monitoring');
-    Route::get('/mahasiswa', [KpsController::class, 'monitoring'])->name('mahasiswa');
-    Route::get('/dokumen', [KpsController::class, 'monitoring'])->name('dokumen');
-    Route::get('/nilai', [KpsController::class, 'monitoring'])->name('nilai');
-    Route::get('/laporan', [KpsController::class, 'laporan'])->name('laporan');
-    Route::get('/penetapan', [KpsController::class, 'penetapan'])->name('penetapan');
     Route::post('/penetapan/{id}', [KpsController::class, 'simpanPenetapan'])->name('penetapan.simpan');
+    Route::get('/monitoring', [KpsController::class, 'monitoring'])->name('monitoring');
+    Route::get('/mahasiswa', [KpsController::class, 'mahasiswa'])->name('mahasiswa');
+    Route::get('/dokumen', [KpsController::class, 'laporan'])->name('dokumen');
+    Route::get('/laporan', [KpsController::class, 'laporan'])->name('laporan');
+    Route::get('/nilai', [KpsController::class, 'nilai'])->name('nilai');
+    Route::post('/nilai/{pengajuanId}/sahkan', [KpsController::class, 'sahkanNilai'])->name('nilai.sahkan');
 });
 
 Route::prefix('dosen')->name('dosen.')->middleware(['auth', 'role:dosen'])->group(function () {

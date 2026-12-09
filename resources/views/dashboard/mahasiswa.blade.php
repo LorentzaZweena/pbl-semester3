@@ -125,11 +125,11 @@
 <div class="card-modern p-4 mb-4">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-bold mb-0">Progress Magang</h6>
-        @if(!$pengajuan)
+        {{-- @if(!$pengajuan)
             <a href="#" class="btn btn-sm text-white fw-semibold px-3" style="background: var(--navy); border-radius: 8px;">
                 <i class="bi bi-plus-lg me-1"></i> Ajukan PKL Sekarang
             </a>
-        @endif
+        @endif --}}
     </div>
 
     <div class="stepper-wrapper">

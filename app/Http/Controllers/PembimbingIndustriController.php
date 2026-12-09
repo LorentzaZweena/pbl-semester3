@@ -164,12 +164,12 @@ class PembimbingIndustriController extends Controller
         }
 
         $request->validate([
-            'skor_softskill' => 'required|numeric|min:0|max:100',
-            'skor_hardskill' => 'required|numeric|min:0|max:100',
+            'skor_softskill' => 'required|numeric|min:25|max:50',
+            'skor_hardskill' => 'required|numeric|min:25|max:50',
         ]);
 
         $mentor = $this->getMentor();
-        $rataIndustri = round(($request->skor_softskill + $request->skor_hardskill) / 2, 2);
+        $rataIndustri = round($request->skor_softskill + $request->skor_hardskill, 2);
 
         $existing = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
         $rataKampus = $existing->rata_rata_kampus ?? null;
@@ -199,6 +199,6 @@ class PembimbingIndustriController extends Controller
             ]
         );
 
-        return back()->with('success', 'Nilai Pembimbing Industri (F5) berhasil disimpan dan disinkronkan ke Nilai Akhir.');
+        return back()->with('success', 'Nilai Pembimbing Industri (F5) berhasil disimpan sesuai Pedoman PKL 2026.');
     }
 }

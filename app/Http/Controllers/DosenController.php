@@ -142,36 +142,75 @@ class DosenController extends Controller
     public function penilaian()
     {
         $dosen = $this->getDosen();
-        $mahasiswaList = $this->getMahasiswaQuery($dosen)->get();
+
+        $mahasiswaList = DB::table('pengajuan_pkl')
+            ->join('mahasiswa', 'pengajuan_pkl.nim', '=', 'mahasiswa.nim')
+            ->leftJoin('instansi_mitra', 'pengajuan_pkl.instansi_id', '=', 'instansi_mitra.id')
+            ->leftJoin('penilaian_pkl', 'pengajuan_pkl.id', '=', 'penilaian_pkl.pengajuan_id')
+            ->select(
+                'pengajuan_pkl.id as pengajuan_id',
+                'pengajuan_pkl.tanggal_mulai',
+                'pengajuan_pkl.tanggal_selesai',
+                'mahasiswa.nim',
+                'mahasiswa.nama_lengkap',
+                'mahasiswa.prodi',
+                'mahasiswa.kelas',
+                'instansi_mitra.nama_perusahaan',
+                'penilaian_pkl.skor_bimbingan',
+                'penilaian_pkl.skor_laporan',
+                'penilaian_pkl.skor_presentasi',
+                'penilaian_pkl.rata_rata_kampus',
+                'penilaian_pkl.rata_rata_industri',
+                'penilaian_pkl.nilai_akhir_angka',
+                'penilaian_pkl.nilai_akhir_huruf'
+            )
+            ->where('pengajuan_pkl.dosbing_terpilih', $dosen->nip)
+            ->get()
+            ->map(function ($mhs) {
+                $mhs->sesi_terpenuhi = DB::table('logbook_harian')
+                    ->where('pengajuan_id', $mhs->pengajuan_id)
+                    ->where('tujuan_pembimbing', 'kampus')
+                    ->where('status_validasi', 'disetujui')
+                    ->count();
+                $mhs->syarat_sesi = 4;
+                $mhs->bisa_dinilai = $mhs->sesi_terpenuhi >= 4;
+                return $mhs;
+            });
 
         return view('dosen.penilaian', compact('dosen', 'mahasiswaList'));
     }
 
     public function simpanPenilaian(Request $request, $pengajuanId)
     {
+        $sesiKampus = DB::table('logbook_harian')
+            ->where('pengajuan_id', $pengajuanId)
+            ->where('tujuan_pembimbing', 'kampus')
+            ->where('status_validasi', 'disetujui')
+            ->count();
+
+        if ($sesiKampus < 4) {
+            return back()->withErrors([
+                "Penilaian terkunci: mahasiswa baru menyelesaikan {$sesiKampus} dari minimal 4 sesi bimbingan kampus."
+            ]);
+        }
+
         $request->validate([
-            'skor_bimbingan'  => 'required|numeric|min:0|max:100',
-            'skor_laporan'    => 'required|numeric|min:0|max:100',
-            'skor_presentasi' => 'required|numeric|min:0|max:100',
+            'skor_laporan'    => 'required|numeric|min:15|max:30',
+            'skor_presentasi' => 'required|numeric|min:20|max:40',
+            'skor_bimbingan'  => 'required|numeric|min:10|max:30',
         ]);
 
-        $dosen = $this->getDosen();
-        $$rataKampus = round(
-            ($request->skor_bimbingan * 0.30) +
-            ($request->skor_laporan * 0.40) +
-            ($request->skor_presentasi * 0.30),
-            2
-        );
+        $totalKampus = round($request->skor_laporan + $request->skor_presentasi + $request->skor_bimbingan, 2);
 
-        $existing = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
+        $existing     = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
         $rataIndustri = $existing->rata_rata_industri ?? null;
 
-        $nilaiAkhir = null;
-        $huruf = null;
+        $nilaiAkhir      = null;
+        $huruf           = null;
         $statusKelulusan = 'belum_lengkap';
 
         if ($rataIndustri !== null) {
-            $nilaiAkhir = round(($rataIndustri * 0.6) + ($rataKampus * 0.4), 2);
+            $nilaiAkhir = round(($rataIndustri * 0.6) + ($totalKampus * 0.4), 2);
             $huruf = $nilaiAkhir >= 81 ? 'A' : ($nilaiAkhir >= 76 ? 'A-' : ($nilaiAkhir >= 72 ? 'B+' : ($nilaiAkhir >= 68 ? 'B' : ($nilaiAkhir >= 64 ? 'B-' : ($nilaiAkhir >= 60 ? 'C+' : ($nilaiAkhir >= 56 ? 'C' : ($nilaiAkhir >= 41 ? 'D' : 'E')))))));
             $statusKelulusan = $nilaiAkhir >= 60 ? 'lulus' : 'tidak_lulus';
         }
@@ -179,19 +218,18 @@ class DosenController extends Controller
         DB::table('penilaian_pkl')->updateOrInsert(
             ['pengajuan_id' => $pengajuanId],
             [
-                'nip'              => $dosen->nip ?? null,
-                'skor_bimbingan'   => $request->skor_bimbingan,
-                'skor_laporan'     => $request->skor_laporan,
-                'skor_presentasi'  => $request->skor_presentasi,
-                'rata_rata_kampus' => $rataKampus,
-                'nilai_akhir_angka'=> $nilaiAkhir,
-                'nilai_akhir_huruf'=> $huruf,
-                'status_kelulusan' => $statusKelulusan,
-                'updated_at'       => now(),
-                'created_at'       => $existing->created_at ?? now(),
+                'skor_laporan'      => $request->skor_laporan,
+                'skor_presentasi'   => $request->skor_presentasi,
+                'skor_bimbingan'    => $request->skor_bimbingan,
+                'rata_rata_kampus'  => $totalKampus,
+                'nilai_akhir_angka' => $nilaiAkhir,
+                'nilai_akhir_huruf' => $huruf,
+                'status_kelulusan'  => $statusKelulusan,
+                'updated_at'        => now(),
+                'created_at'        => $existing->created_at ?? now(),
             ]
         );
 
-        return back()->with('success', 'Nilai Dosen Pembimbing (F6) berhasil disimpan dan disinkronkan ke Nilai Akhir.');
+        return back()->with('success', 'Nilai Pembimbing Kampus (F6) berhasil disimpan dan Nilai Akhir PKL otomatis terhitung.');
     }
 }
