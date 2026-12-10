@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Services\FuzzyPklService;
 
 class PembimbingIndustriController extends Controller
 {
@@ -151,25 +152,11 @@ class PembimbingIndustriController extends Controller
 
     public function simpanPenilaian(Request $request, $pengajuanId)
     {
-        $sesiIndustri = DB::table('logbook_harian')
-            ->where('pengajuan_id', $pengajuanId)
-            ->where('tujuan_pembimbing', 'industri')
-            ->where('status_validasi', 'disetujui')
-            ->count();
-
-        if ($sesiIndustri < 10) {
-            return back()->withErrors([
-                "Penilaian terkunci: mahasiswa baru menyelesaikan {$sesiIndustri} dari minimal 10 sesi pertemuan industri."
-            ]);
-        }
-
-        $request->validate([
-            'skor_softskill' => 'required|numeric|min:25|max:50',
-            'skor_hardskill' => 'required|numeric|min:25|max:50',
-        ]);
-
         $mentor = $this->getMentor();
-        $rataIndustri = round($request->skor_softskill + $request->skor_hardskill, 2);
+        $rataIndustri = FuzzyPklService::hitungF5(
+            (float) $request->skor_softskill,
+            (float) $request->skor_hardskill
+        );
 
         $existing = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
         $rataKampus = $existing->rata_rata_kampus ?? null;
@@ -179,26 +166,9 @@ class PembimbingIndustriController extends Controller
         $statusKelulusan = 'belum_lengkap';
 
         if ($rataKampus !== null) {
-            $nilaiAkhir = round(($rataIndustri * 0.6) + ($rataKampus * 0.4), 2);
-            $huruf = $nilaiAkhir >= 81 ? 'A' : ($nilaiAkhir >= 76 ? 'A-' : ($nilaiAkhir >= 72 ? 'B+' : ($nilaiAkhir >= 68 ? 'B' : ($nilaiAkhir >= 64 ? 'B-' : ($nilaiAkhir >= 60 ? 'C+' : ($nilaiAkhir >= 56 ? 'C' : ($nilaiAkhir >= 41 ? 'D' : 'E')))))));
-            $statusKelulusan = $nilaiAkhir >= 60 ? 'lulus' : 'tidak_lulus';
+            $nilaiAkhir = round(($rataIndustri * 0.60) + ($rataKampus * 0.40), 2);
+            $huruf = FuzzyPklService::konversiGrade($nilaiAkhir);
+            $statusKelulusan = ($rataIndustri >= 60 && $rataKampus >= 60 && $nilaiAkhir >= 60) ? 'lulus' : 'tidak_lulus';
         }
-
-        DB::table('penilaian_pkl')->updateOrInsert(
-            ['pengajuan_id' => $pengajuanId],
-            [
-                'pembimbing_industri_id' => $mentor->id ?? null,
-                'skor_softskill'         => $request->skor_softskill,
-                'skor_hardskill'         => $request->skor_hardskill,
-                'rata_rata_industri'     => $rataIndustri,
-                'nilai_akhir_angka'      => $nilaiAkhir,
-                'nilai_akhir_huruf'      => $huruf,
-                'status_kelulusan'       => $statusKelulusan,
-                'updated_at'             => now(),
-                'created_at'             => $existing->created_at ?? now(),
-            ]
-        );
-
-        return back()->with('success', 'Nilai Pembimbing Industri (F5) berhasil disimpan sesuai Pedoman PKL 2026.');
     }
 }
