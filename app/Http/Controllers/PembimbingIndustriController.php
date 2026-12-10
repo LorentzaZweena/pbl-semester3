@@ -152,17 +152,21 @@ class PembimbingIndustriController extends Controller
 
     public function simpanPenilaian(Request $request, $pengajuanId)
     {
-        $mentor = $this->getMentor();
+        $request->validate([
+            'skor_softskill' => 'required|numeric|min:25|max:50',
+            'skor_hardskill' => 'required|numeric|min:25|max:50',
+        ]);
+
         $rataIndustri = FuzzyPklService::hitungF5(
             (float) $request->skor_softskill,
             (float) $request->skor_hardskill
         );
 
-        $existing = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
+        $existing   = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanId)->first();
         $rataKampus = $existing->rata_rata_kampus ?? null;
 
-        $nilaiAkhir = null;
-        $huruf = null;
+        $nilaiAkhir      = null;
+        $huruf           = null;
         $statusKelulusan = 'belum_lengkap';
 
         if ($rataKampus !== null) {
@@ -170,5 +174,21 @@ class PembimbingIndustriController extends Controller
             $huruf = FuzzyPklService::konversiGrade($nilaiAkhir);
             $statusKelulusan = ($rataIndustri >= 60 && $rataKampus >= 60 && $nilaiAkhir >= 60) ? 'lulus' : 'tidak_lulus';
         }
+
+        DB::table('penilaian_pkl')->updateOrInsert(
+            ['pengajuan_id' => $pengajuanId],
+            [
+                'skor_softskill'      => $request->skor_softskill,
+                'skor_hardskill'      => $request->skor_hardskill,
+                'rata_rata_industri'  => $rataIndustri,
+                'nilai_akhir_angka'   => $nilaiAkhir,
+                'nilai_akhir_huruf'   => $huruf,
+                'status_kelulusan'    => $statusKelulusan,
+                'updated_at'          => now(),
+                'created_at'          => $existing->created_at ?? now(),
+            ]
+        );
+
+        return back()->with('success', 'Nilai Evaluasi F5 berhasil disimpan (Nilai Fuzzy F5: ' . $rataIndustri . ').');
     }
 }

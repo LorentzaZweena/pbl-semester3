@@ -183,6 +183,12 @@ class DosenController extends Controller
 
     public function simpanPenilaian(Request $request, $pengajuanId)
     {
+        $request->validate([
+            'skor_laporan'    => 'required|numeric|min:15|max:30',
+            'skor_presentasi' => 'required|numeric|min:20|max:40',
+            'skor_bimbingan'  => 'required|numeric|min:10|max:30',
+        ]);
+
         $totalKampus = FuzzyPklService::hitungF6(
             (float) $request->skor_laporan,
             (float) $request->skor_presentasi,
@@ -201,5 +207,22 @@ class DosenController extends Controller
             $huruf = FuzzyPklService::konversiGrade($nilaiAkhir);
             $statusKelulusan = ($rataIndustri >= 60 && $totalKampus >= 60 && $nilaiAkhir >= 60) ? 'lulus' : 'tidak_lulus';
         }
+
+        DB::table('penilaian_pkl')->updateOrInsert(
+            ['pengajuan_id' => $pengajuanId],
+            [
+                'skor_laporan'        => $request->skor_laporan,
+                'skor_presentasi'     => $request->skor_presentasi,
+                'skor_bimbingan'      => $request->skor_bimbingan,
+                'rata_rata_kampus'    => $totalKampus,
+                'nilai_akhir_angka'   => $nilaiAkhir,
+                'nilai_akhir_huruf'   => $huruf,
+                'status_kelulusan'    => $statusKelulusan,
+                'updated_at'          => now(),
+                'created_at'          => $existing->created_at ?? now(),
+            ]
+        );
+
+        return back()->with('success', 'Nilai Evaluasi F6 berhasil disimpan (Nilai Fuzzy F6: ' . $totalKampus . ').');
     }
 }
