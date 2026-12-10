@@ -134,28 +134,50 @@ class AdminProdiController extends Controller
         return back()->with('success', 'Kuota maksimal dosen pembimbing berhasil diperbarui.');
     }
 
-    public function monitoring()
+    public function monitoring(Request $request)
     {
-        $dataMonitoring = DB::table('pengajuan_pkl')
+        $query = DB::table('pengajuan_pkl')
             ->join('mahasiswa', 'pengajuan_pkl.nim', '=', 'mahasiswa.nim')
             ->leftJoin('instansi_mitra', 'pengajuan_pkl.instansi_id', '=', 'instansi_mitra.id')
+            ->leftJoin('dosen', 'pengajuan_pkl.dosbing_terpilih', '=', 'dosen.nip')
             ->leftJoin('penilaian_pkl', 'pengajuan_pkl.id', '=', 'penilaian_pkl.pengajuan_id')
             ->select(
                 'mahasiswa.nim',
                 'mahasiswa.nama_lengkap',
                 'mahasiswa.prodi',
+                'mahasiswa.kelas',
+                'mahasiswa.semester',
                 'instansi_mitra.nama_perusahaan',
+                'dosen.nama_lengkap as nama_dosbing',
                 'pengajuan_pkl.status_verifikasi',
                 'penilaian_pkl.rata_rata_industri',
                 'penilaian_pkl.rata_rata_kampus',
                 'penilaian_pkl.nilai_akhir_angka',
                 'penilaian_pkl.nilai_akhir_huruf',
                 'penilaian_pkl.status_kelulusan'
-            )
-            ->orderBy('mahasiswa.nim')
-            ->get();
+            );
 
-        return view('admin.monitoring', compact('dataMonitoring'));
+        if ($request->filled('kelas')) {
+            $query->where('mahasiswa.kelas', $request->kelas);
+        }
+
+        if ($request->filled('semester')) {
+            $query->where('mahasiswa.semester', $request->semester);
+        }
+
+        if ($request->filled('individu')) {
+            $keyword = '%' . $request->individu . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->where('mahasiswa.nama_lengkap', 'like', $keyword)
+                  ->orWhere('mahasiswa.nim', 'like', $keyword);
+            });
+        }
+
+        $dataMonitoring = $query->orderBy('mahasiswa.kelas')->orderBy('mahasiswa.nim')->get();
+        $daftarKelas    = DB::table('mahasiswa')->select('kelas')->whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
+        $daftarSemester = DB::table('mahasiswa')->select('semester')->whereNotNull('semester')->distinct()->orderBy('semester')->pluck('semester');
+
+        return view('admin.monitoring', compact('dataMonitoring', 'daftarKelas', 'daftarSemester'));
     }
 
     public function dokumen(Request $request)
