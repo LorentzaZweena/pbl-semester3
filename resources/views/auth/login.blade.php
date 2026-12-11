@@ -97,13 +97,27 @@
         </div>
 
         @if (Route::has('register'))
-            <div class="text-center small text-muted">
+            <div class="text-center small text-muted mb-3">
                 Mahasiswa belum punya akun?
                 <a href="{{ route('register') }}" class="fw-bold text-decoration-none" style="color: #17365D;">
                     Daftar Sekarang
                 </a>
             </div>
         @endif
+
+        <hr class="my-3 opacity-25">
+
+        <div class="text-center">
+            <p class="small text-muted mb-2">Akses Versi Desktop (Admin / Penilai):</p>
+            <div class="d-flex gap-2 justify-content-center">
+                <a href="simpkl://open" class="btn btn-sm fw-semibold text-white px-3" style="background-color: #17365D; border-radius: 8px;">
+                    <i class="bi bi-window-desktop me-1"></i> Buka Aplikasi (.exe)
+                </a>
+                <a href="{{ asset('downloads/SIM-PKL-Desktop.zip') }}" class="btn btn-outline-secondary btn-sm fw-semibold px-3" style="border-radius: 8px;">
+                    <i class="bi bi-download me-1"></i> Unduh (.zip)
+                </a>
+            </div>
+        </div>
     </form>
 </div>
 
