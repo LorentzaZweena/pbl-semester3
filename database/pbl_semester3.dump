@@ -1,0 +1,716 @@
+-- MySQL dump 10.13  Distrib 8.0.18, for Win64 (x86_64)
+--
+-- Host: 127.0.0.1    Database: pbl_semester3
+-- ------------------------------------------------------
+-- Server version	8.4.3
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `cache`
+--
+
+DROP TABLE IF EXISTS `cache`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cache` (
+  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `expiration` bigint NOT NULL,
+  PRIMARY KEY (`key`),
+  KEY `cache_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cache`
+--
+
+LOCK TABLES `cache` WRITE;
+/*!40000 ALTER TABLE `cache` DISABLE KEYS */;
+/*!40000 ALTER TABLE `cache` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `cache_locks`
+--
+
+DROP TABLE IF EXISTS `cache_locks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cache_locks` (
+  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `owner` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `expiration` bigint NOT NULL,
+  PRIMARY KEY (`key`),
+  KEY `cache_locks_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cache_locks`
+--
+
+LOCK TABLES `cache_locks` WRITE;
+/*!40000 ALTER TABLE `cache_locks` DISABLE KEYS */;
+/*!40000 ALTER TABLE `cache_locks` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `dokumen_akhir`
+--
+
+DROP TABLE IF EXISTS `dokumen_akhir`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `dokumen_akhir` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `pengajuan_id` bigint unsigned NOT NULL,
+  `file_form_f1` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `file_form_f7` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `file_laporan_akhir_pdf` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `file_sertifikat_industri` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `link_video_demo` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status_sinkronisasi_repo` tinyint(1) NOT NULL DEFAULT '0',
+  `uploaded_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `dokumen_akhir_pengajuan_id_unique` (`pengajuan_id`),
+  CONSTRAINT `dokumen_akhir_pengajuan_id_foreign` FOREIGN KEY (`pengajuan_id`) REFERENCES `pengajuan_pkl` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `dokumen_akhir`
+--
+
+LOCK TABLES `dokumen_akhir` WRITE;
+/*!40000 ALTER TABLE `dokumen_akhir` DISABLE KEYS */;
+INSERT INTO `dokumen_akhir` VALUES (1,1,NULL,NULL,'laporan_akhir/82auYE02D73CECmBGiSWve28VHmREdO0VjTUf2BV.pdf',NULL,NULL,1,'2026-11-19 03:43:59','2026-11-19 03:43:59','2026-11-19 03:43:59'),(2,5,'dokumen_pkl/gOQ77wUrsUuhlMEgF9tjZOL2Jo17GSGbtmqrrydh.pdf','dokumen_pkl/k93mNc3f4fa04FTko3UVXv9aAmPd0KzPGnw65ZI3.pdf',NULL,NULL,NULL,0,NULL,'2026-12-10 06:27:52','2026-12-10 06:27:52');
+/*!40000 ALTER TABLE `dokumen_akhir` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `dosen`
+--
+
+DROP TABLE IF EXISTS `dosen`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `dosen` (
+  `nip` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `nama_lengkap` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `prodi_homebase` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kuota_maksimal` int NOT NULL DEFAULT '10',
+  `kuota_terpakai` int NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`nip`),
+  UNIQUE KEY `dosen_user_id_unique` (`user_id`),
+  CONSTRAINT `dosen_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `dosen`
+--
+
+LOCK TABLES `dosen` WRITE;
+/*!40000 ALTER TABLE `dosen` DISABLE KEYS */;
+INSERT INTO `dosen` VALUES ('198501012010121001',3,'Dr. Budi Santoso, M.Kom.','TI',10,2,'2026-11-11 17:32:19','2026-11-11 17:32:19'),('199001012015041001',4,'Ir. Ratna Sari Dewi, M.T.','TI',8,5,'2026-11-11 17:32:19','2026-11-11 17:32:19'),('199002012015041002',5,'Hendra Wijaya, S.Kom., M.Kom.','TI',8,1,'2026-11-11 17:32:19','2026-11-11 17:32:19'),('199003012015041003',6,'Nadia Kusuma Putri, S.T., M.T.','TI',8,2,'2026-11-11 17:32:19','2026-11-11 17:32:19'),('199003012015041020',16,'Abdullah, S.T., M.T.','TMJ',10,0,NULL,NULL);
+/*!40000 ALTER TABLE `dosen` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `failed_jobs`
+--
+
+DROP TABLE IF EXISTS `failed_jobs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `failed_jobs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `uuid` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `connection` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `queue` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `exception` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `failed_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`),
+  KEY `failed_jobs_connection_queue_failed_at_index` (`connection`,`queue`,`failed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `failed_jobs`
+--
+
+LOCK TABLES `failed_jobs` WRITE;
+/*!40000 ALTER TABLE `failed_jobs` DISABLE KEYS */;
+/*!40000 ALTER TABLE `failed_jobs` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `instansi_mitra`
+--
+
+DROP TABLE IF EXISTS `instansi_mitra`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `instansi_mitra` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `nama_perusahaan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `alamat` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `bidang_industri` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kontak_hrd` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `instansi_mitra`
+--
+
+LOCK TABLES `instansi_mitra` WRITE;
+/*!40000 ALTER TABLE `instansi_mitra` DISABLE KEYS */;
+INSERT INTO `instansi_mitra` VALUES (1,'PT Teknologi Nusantara Tbk','Jl. Sudirman Kav. 10, Jakarta','Software Development','hrd@teknusa.co.id','2026-11-11 17:32:19','2026-11-11 17:32:19'),(2,'PT Sofa Indonesia','Jakarta Selatan, Tebet','Backed-developer',NULL,'2026-11-12 23:19:31','2026-11-12 23:19:31'),(3,'PT Solaria Indonesia','Jl. Duren Kalibata','IT support','Manager HRD PT Solaria','2026-12-03 21:25:45','2026-12-03 21:25:45'),(4,'PT Solaria Indonesia','Jl. Tebet, Jakarta selatan','IT support','Manager HRD PT Solaria','2026-12-07 22:04:37','2026-12-07 22:04:37'),(5,'Luma.co','Jl. Gondangdia No. 45','Software Engineering','HRD Luma.co','2026-12-08 23:13:22','2026-12-08 23:13:22'),(6,'PT Inovasi Digital Nusantara','Jl. TB Simatupang No. 88, Jakarta Selatan','Software Engineering','Manager PT Inovasi Digital Nusantara','2026-12-10 05:45:06','2026-12-10 05:45:06'),(7,'PT Sofa Indonesia','Jl. TB Simatupang No. 88, Jakarta Selatan','Software Engineering','Manager PT PT Sofa Indonesia','2026-12-10 18:08:48','2026-12-10 18:08:48');
+/*!40000 ALTER TABLE `instansi_mitra` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `job_batches`
+--
+
+DROP TABLE IF EXISTS `job_batches`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `job_batches` (
+  `id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `total_jobs` int NOT NULL,
+  `pending_jobs` int NOT NULL,
+  `failed_jobs` int NOT NULL,
+  `failed_job_ids` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `options` mediumtext COLLATE utf8mb4_unicode_ci,
+  `cancelled_at` int DEFAULT NULL,
+  `created_at` int NOT NULL,
+  `finished_at` int DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `job_batches`
+--
+
+LOCK TABLES `job_batches` WRITE;
+/*!40000 ALTER TABLE `job_batches` DISABLE KEYS */;
+/*!40000 ALTER TABLE `job_batches` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `jobs`
+--
+
+DROP TABLE IF EXISTS `jobs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `jobs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `queue` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `attempts` smallint unsigned NOT NULL,
+  `reserved_at` int unsigned DEFAULT NULL,
+  `available_at` int unsigned NOT NULL,
+  `created_at` int unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `jobs`
+--
+
+LOCK TABLES `jobs` WRITE;
+/*!40000 ALTER TABLE `jobs` DISABLE KEYS */;
+/*!40000 ALTER TABLE `jobs` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `logbook_bimbingan`
+--
+
+DROP TABLE IF EXISTS `logbook_bimbingan`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `logbook_bimbingan` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `pengajuan_id` bigint unsigned NOT NULL,
+  `tipe_pembimbing` enum('kampus','industri') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `tanggal_bimbingan` date NOT NULL,
+  `topik_bahasan` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `catatan_revisi` text COLLATE utf8mb4_unicode_ci,
+  `status_validasi` enum('menunggu','disetujui') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `logbook_bimbingan_pengajuan_id_foreign` (`pengajuan_id`),
+  CONSTRAINT `logbook_bimbingan_pengajuan_id_foreign` FOREIGN KEY (`pengajuan_id`) REFERENCES `pengajuan_pkl` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `logbook_bimbingan`
+--
+
+LOCK TABLES `logbook_bimbingan` WRITE;
+/*!40000 ALTER TABLE `logbook_bimbingan` DISABLE KEYS */;
+/*!40000 ALTER TABLE `logbook_bimbingan` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `logbook_harian`
+--
+
+DROP TABLE IF EXISTS `logbook_harian`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `logbook_harian` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `pengajuan_id` bigint unsigned NOT NULL,
+  `tujuan_pembimbing` enum('industri','kampus') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'industri',
+  `nip` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tanggal` date NOT NULL,
+  `minggu_ke` int NOT NULL,
+  `uraian_kegiatan` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `dokumentasi_foto` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status_validasi` enum('menunggu','disetujui','ditolak') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu',
+  `status_persetujuan_dosen` enum('menunggu','disetujui','revisi') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu',
+  `ttd_dosen` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `catatan_pembimbing` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `logbook_harian_pengajuan_id_foreign` (`pengajuan_id`),
+  KEY `logbook_harian_nip_foreign` (`nip`),
+  CONSTRAINT `logbook_harian_nip_foreign` FOREIGN KEY (`nip`) REFERENCES `dosen` (`nip`) ON DELETE SET NULL,
+  CONSTRAINT `logbook_harian_pengajuan_id_foreign` FOREIGN KEY (`pengajuan_id`) REFERENCES `pengajuan_pkl` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `logbook_harian`
+--
+
+LOCK TABLES `logbook_harian` WRITE;
+/*!40000 ALTER TABLE `logbook_harian` DISABLE KEYS */;
+INSERT INTO `logbook_harian` VALUES (1,3,'industri',NULL,'2026-12-08',1,'Membuat kopi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-07 22:35:03','2026-12-07 22:35:03'),(2,3,'kampus','198501012010121001','2026-12-08',1,'Bagian pendahuluan\n\nCatatan / Kendala: 3 paragraph aja',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-07 22:35:43','2026-12-07 22:35:43'),(3,4,'industri',NULL,'2026-12-08',1,'Membuat kopi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-08 00:42:49','2026-12-08 00:42:49'),(4,4,'kampus','199001012015041001','2026-12-08',1,'Membahas bab pendahuluan\n\nCatatan / Kendala: 2 paragraph saja cukup',NULL,'menunggu','disetujui',NULL,NULL,'2026-12-08 00:43:12','2026-12-08 00:45:20'),(5,5,'industri',NULL,'2026-12-09',1,'Ini lorem ipsum ya',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:24:28','2026-12-09 00:25:37'),(6,5,'industri',NULL,'2026-12-16',2,'Tes juga euy',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:29:51','2026-12-09 00:08:26'),(7,5,'industri',NULL,'2026-12-18',3,'Lorem ipsum',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:30:34','2026-12-09 00:08:31'),(8,5,'industri',NULL,'2026-12-20',4,'Lorem ipsum dolor sit amet',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:30:50','2026-12-10 18:28:14'),(9,5,'industri',NULL,'2026-12-22',5,'Lorem juga',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:31:05','2026-12-09 00:08:41'),(10,5,'industri',NULL,'2026-12-23',6,'Kemaren Lorem, sekarang abcdefgh',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:31:32','2026-12-09 00:09:10'),(11,5,'industri',NULL,'2026-12-25',7,'akwoakokao',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:31:44','2026-12-10 18:28:07'),(12,5,'industri',NULL,'2026-12-26',8,'Apa ya? hmm....',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:31:58','2026-12-09 00:09:07'),(13,5,'industri',NULL,'2026-12-29',9,'I need to know, if you\'ll be the one... to call... eak',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:32:25','2026-12-10 18:28:05'),(14,5,'industri',NULL,'2027-01-01',10,'Yowes, udah 10',NULL,'disetujui','menunggu',NULL,NULL,'2026-12-08 23:32:40','2026-12-10 18:28:03'),(15,5,'kampus','199001012015041001','2026-12-18',1,'Jelaskan pembahasan',NULL,'disetujui','disetujui',NULL,NULL,'2026-12-08 23:33:01','2026-12-10 18:28:10'),(16,5,'kampus','199001012015041001','2026-12-21',2,'Arahan dosen? Arahin sendiri lah (HIHU)',NULL,'disetujui','disetujui',NULL,NULL,'2026-12-08 23:34:49','2026-12-09 00:29:29'),(17,5,'kampus','199001012015041001','2026-12-23',3,'PKL online dongs',NULL,'disetujui','disetujui',NULL,NULL,'2026-12-08 23:35:09','2026-12-09 00:29:31'),(18,5,'kampus','199001012015041001','2026-12-09',4,'Lorem ipsum dolor sit amet',NULL,'disetujui','disetujui',NULL,NULL,'2026-12-08 23:35:19','2026-12-10 18:28:12'),(19,6,'industri',NULL,'2026-12-10',1,'Lorem ipsum',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 05:50:56','2026-12-10 05:50:56'),(20,6,'industri',NULL,'2026-12-29',2,'Lorem ipsum',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 05:51:05','2026-12-10 05:51:05'),(21,6,'kampus','199002012015041002','2026-12-10',1,'Lorem ipsum',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 05:53:20','2026-12-10 05:53:20'),(22,6,'kampus','199002012015041002','2026-12-10',2,'Lorem ipsum',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 05:53:25','2026-12-10 05:53:25'),(23,7,'industri',NULL,'2026-12-11',1,'Membahas judul',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:17:01','2026-12-10 18:17:01'),(24,7,'kampus','198501012010121001','2026-12-11',1,'Membahas judul',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:24:07','2026-12-10 18:24:07'),(25,7,'industri',NULL,'2026-12-12',2,'membahas bab pendahuluan',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:24:36','2026-12-10 18:24:36'),(26,7,'industri',NULL,'2026-12-12',3,'Membahas isi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:24:46','2026-12-10 18:24:46'),(27,7,'industri',NULL,'2026-12-13',4,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:02','2026-12-10 18:25:02'),(28,7,'industri',NULL,'2026-12-21',5,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:08','2026-12-10 18:25:08'),(29,7,'industri',NULL,'2026-12-24',6,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:22','2026-12-10 18:25:22'),(30,7,'industri',NULL,'2026-12-18',7,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:29','2026-12-10 18:25:29'),(31,7,'industri',NULL,'2026-12-25',8,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:34','2026-12-10 18:25:34'),(32,7,'industri',NULL,'2026-12-19',9,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:39','2026-12-10 18:25:39'),(33,7,'industri',NULL,'2026-12-25',10,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:25:48','2026-12-10 18:25:48'),(34,7,'kampus','198501012010121001','2026-12-12',2,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:26:00','2026-12-10 18:26:00'),(35,7,'kampus','198501012010121001','2026-12-24',3,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:26:08','2026-12-10 18:26:08'),(36,7,'kampus','198501012010121001','2026-12-22',4,'Membahas revisi',NULL,'menunggu','menunggu',NULL,NULL,'2026-12-10 18:26:17','2026-12-10 18:26:17');
+/*!40000 ALTER TABLE `logbook_harian` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mahasiswa`
+--
+
+DROP TABLE IF EXISTS `mahasiswa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `mahasiswa` (
+  `nim` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `nama_lengkap` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `prodi` enum('TI','TMD','TMJ','TRK') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kelas` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `semester` tinyint NOT NULL DEFAULT '5',
+  `no_hp` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `angkatan` year NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`nim`),
+  UNIQUE KEY `mahasiswa_user_id_unique` (`user_id`),
+  CONSTRAINT `mahasiswa_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `mahasiswa`
+--
+
+LOCK TABLES `mahasiswa` WRITE;
+/*!40000 ALTER TABLE `mahasiswa` DISABLE KEYS */;
+INSERT INTO `mahasiswa` VALUES ('2307411001',7,'Andi Pratama','TI','TI-5A',5,'081234567890',2023,'2026-11-11 17:32:19','2026-11-11 17:32:19'),('2307411002',9,'Siti Rahmawati','TI','TI-5A',5,'081298765432',2023,'2026-12-02 23:17:26','2026-12-02 23:17:26'),('2307411008',10,'Ariva Zweena','TI','TI-7A',7,'08123456789',2023,'2026-12-04 04:21:15','2026-12-04 04:21:15'),('2307411009',11,'Zweena Ariva','TMJ','TMJ-7A',7,'08123456780',2023,'2026-12-09 06:09:15','2026-12-09 06:09:15'),('2307411015',13,'Siti Aminah','TI','TI-5A',5,'081234567890',2023,'2026-12-10 12:19:48','2026-12-10 12:19:48'),('2307411050',15,'Zweena Ariva','TMD','TMD-7C',7,'081234567820',2023,NULL,NULL);
+/*!40000 ALTER TABLE `mahasiswa` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `migrations`
+--
+
+DROP TABLE IF EXISTS `migrations`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `migrations` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `batch` int NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `migrations`
+--
+
+LOCK TABLES `migrations` WRITE;
+/*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_11_11_071812_create_mahasiswa_table',1),(5,'2026_11_11_071820_create_dosen_table',1),(6,'2026_11_11_071828_create_instansi_mitra_table',1),(7,'2026_11_11_071839_create_pembimbing_industri_table',1),(8,'2026_11_11_071858_create_pengajuan_pkl_table',1),(9,'2026_11_11_071912_create_user_requirements_table',1),(10,'2026_11_11_071919_create_logbook_harian_table',1),(11,'2026_11_11_071928_create_logbook_bimbingan_table',1),(12,'2026_11_11_071938_create_penilaian_pkl_table',1),(13,'2026_11_11_071946_create_dokumen_akhir_table',1),(14,'2026_11_12_061224_add_dosen_approval_to_logbook_harians_table',2),(15,'2026_11_12_061226_add_evaluators_to_penilaians_table',2);
+/*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `nilai_f5_industri`
+--
+
+DROP TABLE IF EXISTS `nilai_f5_industri`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `nilai_f5_industri` (
+  `nim` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ss_1_komunikasi` int NOT NULL,
+  `ss_2_kritis` int NOT NULL,
+  `ss_3_tim` int NOT NULL,
+  `ss_4_inisiatif` int NOT NULL,
+  `ss_5_literasi` int NOT NULL,
+  `hs_1_deskripsi` int NOT NULL,
+  `hs_2_requirement` int NOT NULL,
+  `hs_3_desain` int NOT NULL,
+  `hs_4_implementasi` int NOT NULL,
+  `hs_5_pengujian` int NOT NULL,
+  `total_f5` decimal(5,2) NOT NULL,
+  `saran_1` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `saran_2` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `saran_3` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  PRIMARY KEY (`nim`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `nilai_f5_industri`
+--
+
+LOCK TABLES `nilai_f5_industri` WRITE;
+/*!40000 ALTER TABLE `nilai_f5_industri` DISABLE KEYS */;
+INSERT INTO `nilai_f5_industri` VALUES ('2307411001',10,10,10,10,10,10,10,10,10,10,100.00,'Komunikasi sangat baik','Cepat beradaptasi dengan tim','Pertahankan kualitas kode'),('2307411002',7,7,8,7,7,8,7,8,8,7,74.00,'Disiplin dan kooperatif','Dokumentasi API rapi','Perdalam unit testing'),('2307411004',9,8,9,9,8,9,9,8,9,9,87.00,'Inisiatif tinggi','Hasil aplikasi siap produksi','Sangat memuaskan'),('2307411009',5,7,8,9,10,9,9,9,10,6,82.00,'','',''),('2307441012',10,5,10,5,5,10,10,10,5,5,75.00,'','','');
+/*!40000 ALTER TABLE `nilai_f5_industri` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `nilai_f6_dospem`
+--
+
+DROP TABLE IF EXISTS `nilai_f6_dospem`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `nilai_f6_dospem` (
+  `nim` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `lap_1_kesesuaian` int NOT NULL,
+  `lap_2_tatatulis` int NOT NULL,
+  `lap_3_format` int NOT NULL,
+  `pres_1_praktis` int NOT NULL,
+  `pres_2_tanyajawab` int NOT NULL,
+  `pres_3_etika` int NOT NULL,
+  `pres_4_justifikasi` int NOT NULL,
+  `bim_1_frekuensi` int NOT NULL,
+  `bim_2_kemajuan` int NOT NULL,
+  `total_f6` decimal(5,2) NOT NULL,
+  PRIMARY KEY (`nim`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `nilai_f6_dospem`
+--
+
+LOCK TABLES `nilai_f6_dospem` WRITE;
+/*!40000 ALTER TABLE `nilai_f6_dospem` DISABLE KEYS */;
+INSERT INTO `nilai_f6_dospem` VALUES ('2307411001',9,8,8,8,8,9,8,14,13,85.00),('2307411002',8,7,8,7,8,8,7,13,12,78.00),('2307411004',9,5,7,10,8,6,5,10,5,65.00),('2307411009',6,6,6,5,7,6,5,10,10,61.00),('2307411015',8,8,8,8,8,9,8,8,9,74.00),('2307441012',5,5,8,10,7,5,5,10,6,61.00);
+/*!40000 ALTER TABLE `nilai_f6_dospem` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `password_reset_tokens`
+--
+
+DROP TABLE IF EXISTS `password_reset_tokens`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `password_reset_tokens` (
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `password_reset_tokens`
+--
+
+LOCK TABLES `password_reset_tokens` WRITE;
+/*!40000 ALTER TABLE `password_reset_tokens` DISABLE KEYS */;
+/*!40000 ALTER TABLE `password_reset_tokens` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pembimbing_industri`
+--
+
+DROP TABLE IF EXISTS `pembimbing_industri`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pembimbing_industri` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `instansi_id` bigint unsigned NOT NULL,
+  `nama_lengkap` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jabatan` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `no_hp` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `pembimbing_industri_user_id_unique` (`user_id`),
+  KEY `pembimbing_industri_instansi_id_foreign` (`instansi_id`),
+  CONSTRAINT `pembimbing_industri_instansi_id_foreign` FOREIGN KEY (`instansi_id`) REFERENCES `instansi_mitra` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `pembimbing_industri_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pembimbing_industri`
+--
+
+LOCK TABLES `pembimbing_industri` WRITE;
+/*!40000 ALTER TABLE `pembimbing_industri` DISABLE KEYS */;
+INSERT INTO `pembimbing_industri` VALUES (1,8,2,'Rina Wijaya, S.Kom.','Senior Tech Lead','089876543210','2026-11-11 17:32:19','2026-11-11 17:32:19'),(2,12,5,'Elon Musk, M.Kom.','CEO Luma.co','089876541111','2026-12-09 07:05:19','2026-12-09 07:05:19'),(3,17,2,'Adam, M.Kom','Senior Software Engineer','089876542321',NULL,NULL);
+/*!40000 ALTER TABLE `pembimbing_industri` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pengajuan_pkl`
+--
+
+DROP TABLE IF EXISTS `pengajuan_pkl`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pengajuan_pkl` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `nim` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `instansi_id` bigint unsigned NOT NULL,
+  `pembimbing_industri_id` bigint unsigned DEFAULT NULL,
+  `opsi_dosbing_1` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `opsi_dosbing_2` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `opsi_dosbing_3` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `dosbing_terpilih` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `file_bukti_keterimaan` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tanggal_mulai` date NOT NULL,
+  `tanggal_selesai` date NOT NULL,
+  `status_verifikasi` enum('pending','revisi','disetujui_admin','ditolak','aktif_pkl') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `status_surat_pengantar` enum('belum_ajukan','menunggu_terbit','terbit') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'belum_ajukan',
+  `file_surat_pengantar` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `catatan_admin` text COLLATE utf8mb4_unicode_ci,
+  `verified_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `pengajuan_pkl_nim_foreign` (`nim`),
+  KEY `pengajuan_pkl_instansi_id_foreign` (`instansi_id`),
+  KEY `pengajuan_pkl_pembimbing_industri_id_foreign` (`pembimbing_industri_id`),
+  KEY `pengajuan_pkl_opsi_dosbing_1_foreign` (`opsi_dosbing_1`),
+  KEY `pengajuan_pkl_opsi_dosbing_2_foreign` (`opsi_dosbing_2`),
+  KEY `pengajuan_pkl_opsi_dosbing_3_foreign` (`opsi_dosbing_3`),
+  KEY `pengajuan_pkl_dosbing_terpilih_foreign` (`dosbing_terpilih`),
+  CONSTRAINT `pengajuan_pkl_dosbing_terpilih_foreign` FOREIGN KEY (`dosbing_terpilih`) REFERENCES `dosen` (`nip`),
+  CONSTRAINT `pengajuan_pkl_instansi_id_foreign` FOREIGN KEY (`instansi_id`) REFERENCES `instansi_mitra` (`id`),
+  CONSTRAINT `pengajuan_pkl_nim_foreign` FOREIGN KEY (`nim`) REFERENCES `mahasiswa` (`nim`) ON DELETE CASCADE,
+  CONSTRAINT `pengajuan_pkl_opsi_dosbing_1_foreign` FOREIGN KEY (`opsi_dosbing_1`) REFERENCES `dosen` (`nip`),
+  CONSTRAINT `pengajuan_pkl_opsi_dosbing_2_foreign` FOREIGN KEY (`opsi_dosbing_2`) REFERENCES `dosen` (`nip`),
+  CONSTRAINT `pengajuan_pkl_opsi_dosbing_3_foreign` FOREIGN KEY (`opsi_dosbing_3`) REFERENCES `dosen` (`nip`),
+  CONSTRAINT `pengajuan_pkl_pembimbing_industri_id_foreign` FOREIGN KEY (`pembimbing_industri_id`) REFERENCES `pembimbing_industri` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pengajuan_pkl`
+--
+
+LOCK TABLES `pengajuan_pkl` WRITE;
+/*!40000 ALTER TABLE `pengajuan_pkl` DISABLE KEYS */;
+INSERT INTO `pengajuan_pkl` VALUES (1,'2307411001',2,NULL,'199003012015041003','199001012015041001','199002012015041002','199003012015041003','bukti_keterimaan/mswSfYTeQlk94S2EG0rmgQ8Ke4oIeFCQavKmZxyr.pdf','2026-12-08','2027-01-04','aktif_pkl','belum_ajukan',NULL,NULL,'2026-11-24 23:18:34','2026-11-12 23:19:33','2026-11-24 23:18:34'),(2,'2307411002',1,NULL,'199003012015041003','199002012015041002','198501012010121001','199003012015041003','bukti_keterimaan/dlpEHN7HYlbdRv5ajfl5Haeol9ZCXP1i4PRlCoZN.pdf','2026-07-22','2026-11-13','disetujui_admin','belum_ajukan',NULL,NULL,'2026-12-07 22:02:44','2026-12-02 23:38:14','2026-12-07 22:02:44'),(3,'2307411008',3,NULL,'198501012010121001','199003012015041003','199002012015041002','198501012010121001','bukti_keterimaan/lFYO8ZwLo1OvRr4tgkIQUp3MUT7HOAy4gWfC14FX.pdf','2026-12-08','2027-05-03','aktif_pkl','menunggu_terbit',NULL,NULL,'2026-12-07 22:07:27','2026-12-03 21:25:46','2026-12-07 22:07:27'),(4,'2307411002',4,NULL,'199001012015041001','198501012010121001','199003012015041003','199001012015041001','bukti_keterimaan/xpBnQhVJwaZ8S7jgiSr9RSirtg0RwVZQOdzYW7do.pdf','2026-12-08','2027-02-16','aktif_pkl','menunggu_terbit',NULL,NULL,'2026-12-07 22:07:04','2026-12-07 22:04:37','2026-12-07 22:07:04'),(5,'2307411009',5,NULL,'199001012015041001','199003012015041003','199002012015041002','199001012015041001','bukti_keterimaan/1BxxGKq2TihNziJqR6dvp3UsR7GmibFh5wxaJJAY.pdf','2027-01-19','2027-08-10','aktif_pkl','menunggu_terbit',NULL,NULL,NULL,'2026-12-08 23:13:22','2026-12-08 23:16:57'),(6,'2307411015',6,NULL,'199002012015041002','198501012010121001','199003012015041003','199002012015041002','bukti_keterimaan/gtaL2NXm74yLhR3OzhemxV5wNjFBV8vpIeBg0uQY.pdf','2027-01-06','2027-08-10','aktif_pkl','menunggu_terbit',NULL,NULL,NULL,'2026-12-10 05:45:06','2026-12-10 05:50:34'),(7,'2307411050',7,NULL,'198501012010121001','199001012015041001','199002012015041002','198501012010121001',NULL,'2027-01-11','2027-02-17','aktif_pkl','menunggu_terbit',NULL,NULL,NULL,'2026-12-10 18:08:48','2026-12-10 18:13:52');
+/*!40000 ALTER TABLE `pengajuan_pkl` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `penilaian_pkl`
+--
+
+DROP TABLE IF EXISTS `penilaian_pkl`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `penilaian_pkl` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `pengajuan_id` bigint unsigned NOT NULL,
+  `nip` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `pembimbing_industri_id` bigint unsigned DEFAULT NULL,
+  `skor_softskill` decimal(5,2) DEFAULT NULL,
+  `skor_hardskill` decimal(5,2) DEFAULT NULL,
+  `rata_rata_industri` decimal(5,2) DEFAULT NULL,
+  `skor_bimbingan` decimal(5,2) DEFAULT NULL,
+  `skor_laporan` decimal(5,2) DEFAULT NULL,
+  `skor_presentasi` decimal(5,2) DEFAULT NULL,
+  `rata_rata_kampus` decimal(5,2) DEFAULT NULL,
+  `nilai_akhir_angka` decimal(5,2) DEFAULT NULL,
+  `nilai_akhir_huruf` varchar(2) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status_kelulusan` enum('lulus','tidak_lulus','belum_lengkap') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'belum_lengkap',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `penilaian_pkl_pengajuan_id_unique` (`pengajuan_id`),
+  KEY `penilaian_pkl_nip_foreign` (`nip`),
+  KEY `penilaian_pkl_pembimbing_industri_id_foreign` (`pembimbing_industri_id`),
+  CONSTRAINT `penilaian_pkl_nip_foreign` FOREIGN KEY (`nip`) REFERENCES `dosen` (`nip`) ON DELETE SET NULL,
+  CONSTRAINT `penilaian_pkl_pembimbing_industri_id_foreign` FOREIGN KEY (`pembimbing_industri_id`) REFERENCES `pembimbing_industri` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `penilaian_pkl_pengajuan_id_foreign` FOREIGN KEY (`pengajuan_id`) REFERENCES `pengajuan_pkl` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `penilaian_pkl`
+--
+
+LOCK TABLES `penilaian_pkl` WRITE;
+/*!40000 ALTER TABLE `penilaian_pkl` DISABLE KEYS */;
+INSERT INTO `penilaian_pkl` VALUES (1,1,NULL,1,50.00,50.00,100.00,NULL,NULL,NULL,NULL,74.69,'B+','lulus','2026-11-29 20:14:03','2026-12-12 04:46:09'),(2,5,'199001012015041001',2,39.00,43.00,82.00,20.00,18.00,23.00,61.00,73.97,'B+','lulus','2026-12-09 00:26:11','2026-12-12 05:30:55'),(3,6,'199002012015041002',NULL,NULL,NULL,NULL,17.00,24.00,33.00,74.00,NULL,NULL,'belum_lengkap','2026-12-11 02:02:24','2026-12-11 02:02:24');
+/*!40000 ALTER TABLE `penilaian_pkl` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `sessions`
+--
+
+DROP TABLE IF EXISTS `sessions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sessions` (
+  `id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` bigint unsigned DEFAULT NULL,
+  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` text COLLATE utf8mb4_unicode_ci,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_activity` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `sessions_user_id_index` (`user_id`),
+  KEY `sessions_last_activity_index` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `sessions`
+--
+
+LOCK TABLES `sessions` WRITE;
+/*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
+INSERT INTO `sessions` VALUES ('3j9AsbpTyWXBDntuQ8pWppY1cjpcUpON4aI2QjAW',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiJ2R0JSQnh2Ukc0UDVJaWlXOUYyMnZxWWVuZXNxdE42UW5HN3FXTnZHIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2xvZ2luIiwicm91dGUiOiJsb2dpbiJ9fQ==',1796958495),('3WtMll6aFLGeTIyjhQHQJiFgzUYwxJUUhqXgqT1o',4,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiJoWVl3cFpvenlLaDlZcGoySWVrQ1NpWGloQWVBdU1TcTA3eExtZmJqIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2Rvc2VuXC9wZW5pbGFpYW4iLCJyb3V0ZSI6ImRvc2VuLnBlbmlsYWlhbiJ9LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6NCwicGFzc3dvcmRfaGFzaF93ZWIiOiIzNTViODdlMTA1M2NiM2VlZWYzOWVlNjBkYTQ3NGYxN2E5NmJhNWY1ZTVkZTIyNGM4YjQ3ZTZjNTQxYmE3YmRjIiwiYXV0aCI6eyJwYXNzd29yZF9jb25maXJtZWRfYXQiOjE3OTY5NTI3NTV9fQ==',1796952790),('f3bIRnG0GSlPN7IOysTc0v2GKM1TJG41U8XEkXfZ',11,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiJYTEQ1U3NtOGlnNVh5OHpkRng3TXZSOW93dnVRM2xRek5HM051WlhCIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL21haGFzaXN3YVwvbGFwb3JhbiIsInJvdXRlIjoibWFoYXNpc3dhLmxhcG9yYW4ifSwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjExLCJwYXNzd29yZF9oYXNoX3dlYiI6ImE3N2ExYmMwY2Y4MzBhNDc0YTc0ODc2ZWNjZTk5M2FhNmYzODMzYWVhOTEyM2RjZDJjY2JlNDhkMjlkODJkZTYiLCJhdXRoIjp7InBhc3N3b3JkX2NvbmZpcm1lZF9hdCI6MTc5Njk1MzI5OX19',1796953344),('fhFFNzH4iJ0UrX1yAVqf4iWFdtPtshMjDWN3wJfo',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiJQbTVMZnFnSnVXVmk2WWk1MmJDWHdlcktzSUs0VHpTaUE2VllFNVFUIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2xvZ2luIiwicm91dGUiOiJsb2dpbiJ9fQ==',1796952935),('Fr9inyqBtFhwsTC5vcj8rcHh0WDGEaVBdjcAHhsh',12,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiJWNzg2Q1o1N2NTS1VMRXdZY2d3TG5nMGE5eTREc2l1akplU0pKeHJNIiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2luZHVzdHJpXC9wZW5pbGFpYW4iLCJyb3V0ZSI6ImluZHVzdHJpLnBlbmlsYWlhbiJ9LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6MTIsInBhc3N3b3JkX2hhc2hfd2ViIjoiMzU1Yjg3ZTEwNTNjYjNlZWVmMzllZTYwZGE0NzRmMTdhOTZiYTVmNWU1ZGUyMjRjOGI0N2U2YzU0MWJhN2JkYyIsImF1dGgiOnsicGFzc3dvcmRfY29uZmlybWVkX2F0IjoxNzk3MDUxODY3fX0=',1797053367),('Tu3MzRduthqFYFm6pcZyvrZOSJeWt1nCPpVpx6CK',4,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiJMN2xxVlNVcGVMN2xQRUVLNWFwTVhLMzV5V2kxMEZTcHNGZFYxeTc4IiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvMTI3LjAuMC4xOjgwMDBcL2Rvc2VuXC9wZW5pbGFpYW4iLCJyb3V0ZSI6ImRvc2VuLnBlbmlsYWlhbiJ9LCJ1cmwiOnsiaW50ZW5kZWQiOiJodHRwOlwvXC8xMjcuMC4wLjE6ODAwMFwvZG9zZW5cL3BlbmlsYWlhbiJ9LCJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI6NCwicGFzc3dvcmRfaGFzaF93ZWIiOiIzNTViODdlMTA1M2NiM2VlZWYzOWVlNjBkYTQ3NGYxN2E5NmJhNWY1ZTVkZTIyNGM4YjQ3ZTZjNTQxYmE3YmRjIiwiYXV0aCI6eyJwYXNzd29yZF9jb25maXJtZWRfYXQiOjE3OTcwNTM0MDB9fQ==',1797053460),('yxP1I3N8VRuoOD3Q1vv4IsnbblKLaje0CKwmS67y',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0','eyJfdG9rZW4iOiIzSGk2cW9UcmF3dTRzYUZxbFFDMXBVTVh3SmFtcTZJeU1jSkE4TVYwIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9sb2dpbiIsInJvdXRlIjoibG9naW4ifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==',1796956810);
+/*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `user_requirements`
+--
+
+DROP TABLE IF EXISTS `user_requirements`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_requirements` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `pengajuan_id` bigint unsigned NOT NULL,
+  `nama_modul_pekerjaan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deskripsi_spesifikasi` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status_validasi_industri` enum('pending','valid','revisi') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `tanggal_validasi` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_requirements_pengajuan_id_foreign` (`pengajuan_id`),
+  CONSTRAINT `user_requirements_pengajuan_id_foreign` FOREIGN KEY (`pengajuan_id`) REFERENCES `pengajuan_pkl` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `user_requirements`
+--
+
+LOCK TABLES `user_requirements` WRITE;
+/*!40000 ALTER TABLE `user_requirements` DISABLE KEYS */;
+/*!40000 ALTER TABLE `user_requirements` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('super_admin','admin_prodi','kps','mahasiswa','dosen','pembimbing_industri') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_locked` tinyint(1) NOT NULL DEFAULT '0',
+  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `users_email_unique` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'superadmin@pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','super_admin',0,NULL,'2026-11-11 17:32:18','2026-11-11 17:32:18'),(2,'admin.ti@pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','admin_prodi',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(3,'kps.ti@pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','kps',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(4,'dosen1@pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','dosen',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(5,'dosen2@pnj.ac.id','12345','dosen',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(6,'dosen3@pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','dosen',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(7,'mahasiswa@stu.pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','mahasiswa',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(8,'mentor@teknusa.co.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','pembimbing_industri',0,NULL,'2026-11-11 17:32:19','2026-11-11 17:32:19'),(9,'mahasiswa2@stu.pnj.ac.id','$2y$12$y2SHh404X.XSWcciBRtWC.7RbRQL0NQYNTfOIS5gHJtHEPecIExPq','mahasiswa',0,NULL,'2026-12-02 23:17:26','2026-12-02 23:17:26'),(10,'mahasiswa3@stu.pnj.ac.id','$2y$12$y2SHh404X.XSWcciBRtWC.7RbRQL0NQYNTfOIS5gHJtHEPecIExPq','mahasiswa',0,NULL,'2026-12-04 04:21:15','2026-12-04 04:21:15'),(11,'mahasiswa4@stu.pnj.ac.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','mahasiswa',0,NULL,'2026-12-09 06:07:15','2026-12-09 06:07:15'),(12,'mentor2@teknusa.co.id','$2y$12$G5xunR.rIsrAmnJT5NrzGe3zdKPNUh56RfJiVvvqemidj7Mi94Tx2','pembimbing_industri',0,NULL,'2026-12-09 00:01:39','2026-12-09 00:02:02'),(13,'sitiaminah@stu.pnj.ac.id','$2y$12$y2SHh404X.XSWcciBRtWC.7RbRQL0NQYNTfOIS5gHJtHEPecIExPq','mahasiswa',0,NULL,'2026-12-10 12:18:38','2026-12-10 12:18:38'),(14,'mentor.inovasi@gmail.com','$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','pembimbing_industri',0,NULL,'2026-12-10 12:33:23','2026-12-10 12:33:23'),(15,'sitikhadijah@stu.pnj.ac.id','$2y$12$y2SHh404X.XSWcciBRtWC.7RbRQL0NQYNTfOIS5gHJtHEPecIExPq','mahasiswa',0,NULL,NULL,NULL),(16,'abdullah@stu.pnj.ac.id','$2y$12$y2SHh404X.XSWcciBRtWC.7RbRQL0NQYNTfOIS5gHJtHEPecIExPq','dosen',0,NULL,NULL,NULL),(17,'fatimah@stu.pnj.ac.id','$2y$12$y2SHh404X.XSWcciBRtWC.7RbRQL0NQYNTfOIS5gHJtHEPecIExPq','pembimbing_industri',0,NULL,NULL,NULL);
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping routines for database 'pbl_semester3'
+--
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-12 12:37:59
