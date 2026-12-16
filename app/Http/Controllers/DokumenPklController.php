@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DokumenPklController extends Controller
 {
@@ -28,19 +29,41 @@ class DokumenPklController extends Controller
 
                 $userReq = DB::table('user_requirements')->where('pengajuan_id', $pengajuanAktif->id)->first();
 
-                $logbookHarianCount = DB::table('logbook_harian')->where('pengajuan_id', $pengajuanAktif->id)->count();
+                $logbookHarianCount = DB::table('logbook_harian')
+                    ->where('pengajuan_id', $pengajuanAktif->id)
+                    ->where('tujuan_pembimbing', 'industri')
+                    ->count();
 
                 $logbookApproved = DB::table('logbook_harian')
                     ->where('pengajuan_id', $pengajuanAktif->id)
+                    ->where('tujuan_pembimbing', 'industri')
                     ->where('status_validasi', 'disetujui')
                     ->count();
 
-                $bimbinganApproved = DB::table('logbook_bimbingan')
+                $bimbinganKampusApproved = DB::table('logbook_harian')
                     ->where('pengajuan_id', $pengajuanAktif->id)
-                    ->where('status_validasi', 'disetujui')
+                    ->where('tujuan_pembimbing', 'kampus')
+                    ->where('status_persetujuan_dosen', 'disetujui')
                     ->count();
+
+                $bimbinganKampusTotal = DB::table('logbook_harian')
+                    ->where('pengajuan_id', $pengajuanAktif->id)
+                    ->where('tujuan_pembimbing', 'kampus')
+                    ->count();
+
+                if (Schema::hasTable('logbook_bimbingan')) {
+                    $bimbinganApprovedLegacy = DB::table('logbook_bimbingan')
+                        ->where('pengajuan_id', $pengajuanAktif->id)
+                        ->where('status_validasi', 'disetujui')
+                        ->count();
+                    $bimbinganKampusApproved = max($bimbinganKampusApproved, $bimbinganApprovedLegacy);
+                }
 
                 $penilaian = DB::table('penilaian_pkl')->where('pengajuan_id', $pengajuanAktif->id)->first();
+
+                $isF2Filled = $userReq !== null;
+                $hasFileF4  = $dokumen && !empty($dokumen->file_form_f4);
+                $isF4Done   = $hasFileF4 || ($bimbinganKampusApproved > 0);
 
                 $daftarForm = [
                     [
@@ -50,7 +73,7 @@ class DokumenPklController extends Controller
                         'deskripsi'    => 'Unggah scan Form F1 yang telah ditandatangani oleh Dosen Pembimbing Kampus dalam format PDF.',
                         'icon'         => 'bi-file-earmark-check',
                         'status_type'  => ($dokumen && $dokumen->file_form_f1) ? 'approved' : 'rejected',
-                        'status_label' => ($dokumen && $dokumen->file_form_f1) ? 'Disetujui / Terunggah' : 'Belum Diunggah',
+                        'status_label' => ($dokumen && $dokumen->file_form_f1) ? 'Sudah diisi' : 'Belum Diunggah',
                         'can_upload'   => true,
                         'field_name'   => 'file_form_f1',
                         'file_url'     => ($dokumen && $dokumen->file_form_f1) ? asset('storage/' . $dokumen->file_form_f1) : '',
@@ -59,13 +82,13 @@ class DokumenPklController extends Controller
                         'kode'         => 'F2',
                         'nama'         => 'Form User Requirement',
                         'keterangan'   => 'Spesifikasi modul pekerjaan yang divalidasi industri',
-                        'deskripsi'    => 'Form F2 terisi otomatis berdasarkan modul User Requirement yang telah divalidasi oleh Pembimbing Industri.',
+                        'deskripsi'    => 'Unggah dokumen Form F2 (User Requirement) dalam format PDF untuk divalidasi oleh Pembimbing Industri.',
                         'icon'         => 'bi-list-check',
-                        'status_type'  => $userReq ? ($userReq->status_validasi_industri === 'valid' ? 'approved' : 'pending') : 'rejected',
-                        'status_label' => $userReq ? ($userReq->status_validasi_industri === 'valid' ? 'Disetujui' : 'Menunggu Validasi') : 'Belum Diisi',
-                        'can_upload'   => false,
-                        'field_name'   => '',
-                        'file_url'     => '',
+                        'status_type'  => $isF2Filled ? 'approved' : 'rejected',
+                        'status_label' => $isF2Filled ? 'Sudah diisi' : 'Belum Diisi',
+                        'can_upload'   => true,
+                        'field_name'   => 'file_form_f2',
+                        'file_url'     => ($dokumen && isset($dokumen->file_form_f2) && $dokumen->file_form_f2) ? asset('storage/' . $dokumen->file_form_f2) : '',
                     ],
                     [
                         'kode'         => 'F3',
@@ -83,13 +106,17 @@ class DokumenPklController extends Controller
                         'kode'         => 'F4',
                         'nama'         => 'Bukti Bimbingan Pembimbing Kampus',
                         'keterangan'   => 'Catatan asistensi dan bimbingan laporan PKL',
-                        'deskripsi'    => 'Form F4 terhubung otomatis dengan riwayat bimbingan pada menu Bimbingan.',
+                        'deskripsi'    => 'Unggah scan Buku Penghubung (Form F4) atau selesaikan sesi bimbingan kampus pada menu Logbook.',
                         'icon'         => 'bi-people',
-                        'status_type'  => $bimbinganApproved > 0 ? 'approved' : 'rejected',
-                        'status_label' => $bimbinganApproved > 0 ? 'Disetujui (' . $bimbinganApproved . ' Sesi)' : 'Belum Tervalidasi',
-                        'can_upload'   => false,
-                        'field_name'   => '',
-                        'file_url'     => '',
+                        'status_type'  => $isF4Done ? 'approved' : ($bimbinganKampusTotal > 0 ? 'pending' : 'rejected'),
+                        'status_label' => $hasFileF4
+                            ? 'Sudah diisi'
+                            : ($bimbinganKampusApproved > 0
+                                ? 'Disetujui (' . $bimbinganKampusApproved . ' Sesi)'
+                                : ($bimbinganKampusTotal > 0 ? 'Menunggu Validasi Dosen' : 'Belum Tervalidasi')),
+                        'can_upload'   => true,
+                        'field_name'   => 'file_form_f4',
+                        'file_url'     => $hasFileF4 ? asset('storage/' . $dokumen->file_form_f4) : '',
                     ],
                     [
                         'kode'         => 'F5',
@@ -145,7 +172,7 @@ class DokumenPklController extends Controller
     public function uploadForm(Request $request)
     {
         $request->validate([
-            'field_name'   => 'required|in:file_form_f1,file_form_f7',
+            'field_name'   => 'required|in:file_form_f1,file_form_f2,file_form_f4,file_form_f7',
             'dokumen_file' => 'required|mimes:pdf|max:2048',
         ]);
 
@@ -154,14 +181,58 @@ class DokumenPklController extends Controller
 
         $path = $request->file('dokumen_file')->store('dokumen_pkl', 'public');
 
-        DB::table('dokumen_akhir')->updateOrInsert(
-            ['pengajuan_id' => $pengajuan->id],
-            [
-                $request->field_name => $path,
-                'updated_at'         => now(),
-                'created_at'         => now(),
-            ]
-        );
+        if ($request->field_name === 'file_form_f2') {
+            $dataUserReq = [
+                'nama_modul_pekerjaan'     => 'Dokumen Form F2 (' . $request->file('dokumen_file')->getClientOriginalName() . ')',
+                'deskripsi_spesifikasi'    => 'Berkas User Requirement (Form F2) telah diunggah oleh mahasiswa.',
+                'status_validasi_industri' => 'pending',
+                'updated_at'               => now(),
+            ];
+
+            $existingReq = DB::table('user_requirements')->where('pengajuan_id', $pengajuan->id)->first();
+            if (!$existingReq) {
+                $dataUserReq['created_at'] = now();
+            }
+
+            DB::table('user_requirements')->updateOrInsert(
+                ['pengajuan_id' => $pengajuan->id],
+                $dataUserReq
+            );
+        } elseif ($request->field_name === 'file_form_f4') {
+            // Simpan file F4 jika kolom file_form_f4 ada di dokumen_akhir, atau catat sebagai sesi bimbingan kampus tervalidasi
+            if (Schema::hasColumn('dokumen_akhir', 'file_form_f4')) {
+                DB::table('dokumen_akhir')->updateOrInsert(
+                    ['pengajuan_id' => $pengajuan->id],
+                    [
+                        'file_form_f4' => $path,
+                        'updated_at'   => now(),
+                        'created_at'   => now(),
+                    ]
+                );
+            } else {
+                DB::table('logbook_harian')->insert([
+                    'pengajuan_id'             => $pengajuan->id,
+                    'tujuan_pembimbing'        => 'kampus',
+                    'nip'                      => $pengajuan->dosbing_terpilih ?? null,
+                    'tanggal'                  => now()->toDateString(),
+                    'minggu_ke'                => 1,
+                    'uraian_kegiatan'          => 'Unggah Bukti Buku Penghubung (Form F4): ' . $request->file('dokumen_file')->getClientOriginalName(),
+                    'status_validasi'          => 'disetujui',
+                    'status_persetujuan_dosen' => 'disetujui',
+                    'created_at'               => now(),
+                    'updated_at'               => now(),
+                ]);
+            }
+        } else {
+            DB::table('dokumen_akhir')->updateOrInsert(
+                ['pengajuan_id' => $pengajuan->id],
+                [
+                    $request->field_name => $path,
+                    'updated_at'         => now(),
+                    'created_at'         => now(),
+                ]
+            );
+        }
 
         return redirect()->route('mahasiswa.dokumen')->with('success', 'Dokumen berhasil diunggah!');
     }

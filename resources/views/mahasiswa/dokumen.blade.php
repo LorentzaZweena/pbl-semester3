@@ -51,6 +51,22 @@
     <div id="panelPersyaratan">
         <div class="doc-list-wrapper">
             @foreach($daftarForm as $item)
+                @php
+                    $isF2 = ($item['kode'] === 'F2');
+                    $hasFile = !empty($item['file_url']);
+
+                    if ($isF2 && ($hasFile || in_array($item['status_type'], ['approved', 'pending']))) {
+                        $displayStatusLabel = 'Sudah diisi';
+                        $displayStatusType = 'approved';
+                    } else {
+                        $displayStatusLabel = $item['status_label'];
+                        $displayStatusType = $item['status_type'];
+                    }
+
+                    $canUploadFlag = $isF2 ? '1' : ($item['can_upload'] ? '1' : '0');
+                    $fieldName = ($isF2 && empty($item['field_name'])) ? 'file_form_f2' : $item['field_name'];
+                @endphp
+
                 <div class="doc-row">
                     <div class="d-flex align-items-center gap-3">
                         <div class="doc-icon-box">
@@ -65,21 +81,21 @@
                     </div>
 
                     <div class="d-flex align-items-center gap-3 ms-auto">
-                        @if($item['status_type'] === 'approved')
+                        @if($displayStatusType === 'approved')
                             <span class="badge rounded-pill badge-doc-approved px-3 py-2">
-                                <i class="bi bi-check-circle-fill me-1"></i> {{ $item['status_label'] }}
+                                <i class="bi bi-check-circle-fill me-1"></i> {{ $displayStatusLabel }}
                             </span>
-                        @elseif($item['status_type'] === 'pending')
+                        @elseif($displayStatusType === 'pending')
                             <span class="badge rounded-pill badge-doc-pending px-3 py-2">
-                                <i class="bi bi-clock-fill me-1"></i> {{ $item['status_label'] }}
+                                <i class="bi bi-clock-fill me-1"></i> {{ $displayStatusLabel }}
                             </span>
-                        @elseif($item['status_type'] === 'locked')
+                        @elseif($displayStatusType === 'locked')
                             <span class="badge rounded-pill badge-doc-locked px-3 py-2">
-                                <i class="bi bi-lock-fill me-1"></i> {{ $item['status_label'] }}
+                                <i class="bi bi-lock-fill me-1"></i> {{ $displayStatusLabel }}
                             </span>
                         @else
                             <span class="badge rounded-pill badge-doc-rejected px-3 py-2">
-                                <i class="bi bi-x-circle-fill me-1"></i> {{ $item['status_label'] }}
+                                <i class="bi bi-x-circle-fill me-1"></i> {{ $displayStatusLabel }}
                             </span>
                         @endif
 
@@ -89,10 +105,10 @@
                                     '{{ $item['kode'] }}',
                                     '{{ addslashes($item['nama']) }}',
                                     '{{ addslashes($item['deskripsi']) }}',
-                                    '{{ $item['status_label'] }}',
-                                    '{{ $item['status_type'] }}',
-                                    '{{ $item['can_upload'] ? '1' : '0' }}',
-                                    '{{ $item['field_name'] }}',
+                                    '{{ $displayStatusLabel }}',
+                                    '{{ $displayStatusType }}',
+                                    '{{ $canUploadFlag }}',
+                                    '{{ $fieldName }}',
                                     '{{ $item['file_url'] }}'
                                 )">
                             Lihat Detail
@@ -328,11 +344,6 @@
                     <span id="modalDocStatusBadge" class="badge rounded-pill px-3 py-2">Status</span>
                 </div>
 
-                <div class="p-3 rounded-3 mb-3 small" style="background: var(--bg-main); border: 1px solid var(--border-color);">
-                    <div class="fw-bold mb-1">Keterangan / Persyaratan:</div>
-                    <p class="text-muted mb-0" id="modalDocDesc">-</p>
-                </div>
-
                 <div id="modalExistingFileBox" class="d-none mb-3">
                     <a href="#" id="modalExistingFileLink" target="_blank" class="btn btn-outline-primary btn-sm w-100 rounded-3">
                         <i class="bi bi-file-earmark-pdf me-1"></i> Lihat / Unduh Berkas Terunggah
@@ -391,7 +402,6 @@
 
     function openDetailModal(kode, nama, desc, statusLabel, statusType, canUpload, fieldName, fileUrl) {
         document.getElementById('modalDocTitle').textContent = `${kode} - ${nama}`;
-        document.getElementById('modalDocDesc').textContent = desc;
 
         const badge = document.getElementById('modalDocStatusBadge');
         badge.textContent = statusLabel;

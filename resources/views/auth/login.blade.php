@@ -76,18 +76,18 @@
         </div>
 
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <div class="form-check">
+            {{-- <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                 <label class="form-check-label small fw-semibold text-dark" for="remember">
                     Ingatkan saya
                 </label>
-            </div>
-
+            </div> --}}
+{{-- 
             @if (Route::has('password.request'))
                 <a href="{{ route('password.request') }}" class="text-decoration-none small text-muted">
                     Lupa password?
                 </a>
-            @endif
+            @endif --}}
         </div>
 
         <div class="d-grid mb-3">
@@ -96,14 +96,14 @@
             </button>
         </div>
 
-        @if (Route::has('register'))
+        {{-- @if (Route::has('register'))
             <div class="text-center small text-muted mb-3">
                 Mahasiswa belum punya akun?
                 <a href="{{ route('register') }}" class="fw-bold text-decoration-none" style="color: #17365D;">
                     Daftar Sekarang
                 </a>
             </div>
-        @endif
+        @endif --}}
 
         <hr class="my-3 opacity-25">
 
