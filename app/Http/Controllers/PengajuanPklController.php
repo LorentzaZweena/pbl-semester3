@@ -321,4 +321,24 @@ class PengajuanPklController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    public function cetakSuratPengantar($id)
+    {
+        $mahasiswa = DB::table('mahasiswa')->where('user_id', Auth::id())->firstOrFail();
+
+        $pengajuan = DB::table('pengajuan_pkl')
+            ->join('instansi_mitra', 'pengajuan_pkl.instansi_id', '=', 'instansi_mitra.id')
+            ->select(
+                'pengajuan_pkl.*',
+                'instansi_mitra.nama_perusahaan',
+                'instansi_mitra.bidang_industri',
+                'instansi_mitra.alamat',
+                'instansi_mitra.kontak_hrd'
+            )
+            ->where('pengajuan_pkl.id', $id)
+            ->where('pengajuan_pkl.nim', $mahasiswa->nim)
+            ->firstOrFail();
+
+        return view('mahasiswa.surat_pengantar_cetak', compact('mahasiswa', 'pengajuan'));
+    }
 }

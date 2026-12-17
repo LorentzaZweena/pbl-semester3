@@ -172,7 +172,13 @@
                 <strong>{{ \Carbon\Carbon::parse($pengajuan->tanggal_selesai)->translatedFormat('d M Y') }}</strong>
             </small>
         </div>
-        <span class="badge bg-white text-success border px-3 py-2">Siap Lanjut Unggah LoA</span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="{{ route('mahasiswa.pengajuan.cetakSurat', $pengajuan->id) }}" target="_blank"
+               class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-3" style="background: #17365D;">
+                <i class="bi bi-printer me-1"></i> Lihat / Unduh Surat Pengantar PDF
+            </a>
+            <span class="badge bg-white text-success border px-3 py-2">Siap Lanjut Unggah LoA</span>
+        </div>
     </div>
 
     @if($pengajuan->status_verifikasi === 'revisi' && $pengajuan->catatan_admin)

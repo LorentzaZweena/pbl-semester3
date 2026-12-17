@@ -64,6 +64,9 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::get('/laporan/pratinjau', [LaporanNilaiController::class, 'pratinjau'])->name('laporan.pratinjau');
 
     Route::post('/pengajuan/cache-file', [PengajuanPklController::class, 'cacheFileLoA'])->name('pengajuan.cache_file');
+
+    Route::get('/pengajuan/{id}/cetak-surat-pengantar', [PengajuanPklController::class, 'cetakSuratPengantar'])
+    ->name('pengajuan.cetakSurat');
 });
 
 Route::get('/admin-prodi/dashboard', [AdminProdiController::class, 'dashboard'])
